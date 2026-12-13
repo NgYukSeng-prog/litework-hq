@@ -1,0 +1,7 @@
+server.py
+ping_hq.py
+status.json
+GLOBAL_RULE_SNIPPET.md
+hq-status-workflow.json
+*.bak
+__pycache__/

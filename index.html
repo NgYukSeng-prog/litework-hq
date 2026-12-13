@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LiteWork HQ — 3D Executive Command</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="scene-container" aria-label="Interactive 3D Virtual AI Tech HQ"></div>
+
+  <!-- Top-Left Glass HUD Pill -->
+  <header class="hud-bar hud-top-left">
+    <div class="brand-badge">
+      <svg class="litework-logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="lw-hud-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38BDF8" />
+            <stop offset="50%" stop-color="#60A5FA" />
+            <stop offset="100%" stop-color="#6366F1" />
+          </linearGradient>
+          <radialGradient id="lw-dot-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1" />
+            <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.7" />
+          </radialGradient>
+          <filter id="lw-bolt-shadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#020617" flood-opacity="0.4" />
+          </filter>
+        </defs>
+        <rect x="2" y="2" width="96" height="96" rx="22" fill="url(#lw-hud-grad)" />
+        <circle cx="84" cy="22" r="24" fill="#FFFFFF" fill-opacity="0.09" />
+        <circle cx="16" cy="84" r="20" fill="#0F172A" fill-opacity="0.06" />
+        <circle cx="79" cy="10" r="2.6" fill="url(#lw-dot-glow)" />
+        <circle cx="89" cy="20" r="4.8" fill="url(#lw-dot-glow)" />
+        <rect x="9" y="74" width="12" height="12" rx="3.5" fill="#1E293B" fill-opacity="0.88" />
+        <rect x="9" y="89" width="12" height="9" rx="3.2" fill="#312E81" fill-opacity="0.58" />
+        <rect x="80" y="79" width="12" height="12" rx="3.5" fill="#E0D7FF" fill-opacity="0.75" />
+        <path
+          d="M65 8 C66.5 6.8 68.5 8.2 67.5 10 L53 43 H78 C80.5 43 81.8 46 80 47.8 L36 92.5 C34.4 94 32 92.4 33 90.4 L47 56 H22 C19.5 56 18.2 53 20 51.2 Z"
+          fill="#0F172A"
+          filter="url(#lw-bolt-shadow)"
+        />
+      </svg>
+      <span class="brand-name">LiteWork HQ</span>
+    </div>
+    <span class="hud-divider" aria-hidden="true"></span>
+    <span id="live-clock" class="hud-clock">--:--:-- MYT</span>
+    <span class="hud-divider" aria-hidden="true"></span>
+    <div id="system-pill" class="system-badge">
+      <span id="system-label">System Online</span>
+      <span class="status-dot" aria-hidden="true"></span>
+    </div>
+  </header>
+
+  <!-- Top-Right Glass HUD Pill -->
+  <nav class="hud-bar hud-top-right" aria-label="HQ Controls">
+    <div class="active-counter" title="Directors currently working">
+      <span class="counter-label">Active:</span>
+      <strong id="active-count">0 / 6</strong>
+    </div>
+
+    <div class="preset-group">
+      <button type="button" id="cam-overview" class="hud-btn is-active">Overview</button>
+      <div class="focus-wrap">
+        <select id="focus-director-select" class="hud-select" aria-label="Focus Director">
+          <option value="">Focus Director ▾</option>
+          <option value="elon">Elon — Sales Director</option>
+          <option value="james">James — Asst. Sales</option>
+          <option value="x1">X1 — Marketing Director</option>
+          <option value="x2">X2 — Asst. Marketing</option>
+          <option value="putin">Putin — Research Director</option>
+          <option value="russel">Russel — Colab Director</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="button" id="activity-toggle" class="hud-btn" aria-expanded="false">
+      Activity Log <span id="feed-badge" class="mini-badge">0</span>
+    </button>
+
+    <button type="button" id="sound-toggle" class="hud-btn" aria-pressed="false" title="Toggle Web Audio chimes">
+      <span id="sound-icon">🔇</span>
+      <span id="sound-label">Sound FX</span>
+    </button>
+
+    <button type="button" id="demo-toggle" class="hud-btn hud-btn-accent" aria-pressed="false">
+      <span id="demo-label">Demo Simulation</span>
+    </button>
+  </nav>
+
+  <!-- Bottom Hint Pill -->
+  <div class="hud-hint">
+    Drag to orbit · Scroll to zoom · Right-drag to pan · Click any director or desk to inspect
+  </div>
+
+  <!-- Slide-over Activity Log Drawer -->
+  <aside id="activity-drawer" class="activity-drawer" hidden aria-label="Live HQ Activity Log">
+    <div class="drawer-header">
+      <div>
+        <h2>Live HQ Activity Log</h2>
+        <p>Real-time telemetry stream (last 30 events)</p>
+      </div>
+      <button type="button" id="drawer-close" class="icon-close" aria-label="Close activity log">✕</button>
+    </div>
+    <ul id="activity-feed" class="activity-feed">
+      <li class="feed-empty">Awaiting director telemetry...</li>
+    </ul>
+  </aside>
+
+  <!-- Compact Director Dossier Modal -->
+  <div id="dossier-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-director-name">
+    <div class="modal-card">
+      <button type="button" id="modal-close" class="icon-close modal-close-btn" aria-label="Close dossier">✕</button>
+
+      <div class="modal-header">
+        <span id="modal-color-dot" class="modal-color-dot" aria-hidden="true"></span>
+        <div>
+          <span id="modal-director-id" class="modal-eyebrow">ID: ELON</span>
+          <h3 id="modal-director-name">Elon</h3>
+          <p id="modal-director-role" class="modal-role">Sales Director</p>
+        </div>
+        <span id="modal-state-badge" class="state-pill">Standby</span>
+      </div>
+
+      <div class="modal-section">
+        <div class="section-row">
+          <h4>Current Directive</h4>
+          <span id="modal-updated-at" class="modal-time">—</span>
+        </div>
+        <p id="modal-current-task" class="modal-task-box">Standing by at workstation.</p>
+      </div>
+
+      <div class="modal-section">
+        <h4>Manual Controls</h4>
+        <div class="modal-actions">
+          <button type="button" class="action-btn action-working" data-action-state="working">Test Working</button>
+          <button type="button" class="action-btn action-done" data-action-state="done">Test Done</button>
+          <button type="button" class="action-btn action-idle" data-action-state="idle">Set Idle</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h4>Last 5 Tasks</h4>
+        <ul id="modal-task-history" class="modal-history-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
