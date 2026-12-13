@@ -16,58 +16,6 @@ const HQ_CONFIG = {
 
 const DIRECTORS = [
   {
-    id: "elon",
-    name: "Elon",
-    role: "Sales Director",
-    accent: "#3B82F6",
-    accentHex: 0x3b82f6,
-    pos: [-8.2, 0, -2.2],
-    rugColor: 0x3b82f6,
-    suitColor: 0x172554,
-    shirtColor: 0xf8fafc,
-    tieColor: 0x60a5fa,
-    skinColor: 0xf7d0b0,
-    hairColor: 0x1e293b,
-    hairStyle: "sleek",
-    glasses: "none",
-    headset: false,
-    sternBrows: false,
-    outfitType: "blazer",
-    deskProp: "mug",
-    screenTheme: "revenue",
-    demoTasks: [
-      "Closing Q4 enterprise AI partnership",
-      "Forecasting ARR pipeline targets",
-      "Structuring Fortune 500 AI SLA",
-    ],
-  },
-  {
-    id: "james",
-    name: "James",
-    role: "Assistant Sales Director",
-    accent: "#06B6D4",
-    accentHex: 0x06b6d4,
-    pos: [-8.2, 0, 3.2],
-    rugColor: 0x06b6d4,
-    suitColor: 0x0284c7,
-    shirtColor: 0xe0f2fe,
-    tieColor: 0x0e7490,
-    skinColor: 0xf2c5a0,
-    hairColor: 0x334155,
-    hairStyle: "parted",
-    glasses: "none",
-    headset: true,
-    sternBrows: false,
-    outfitType: "sweater",
-    deskProp: "mug",
-    screenTheme: "crm",
-    demoTasks: [
-      "Qualifying inbound enterprise leads",
-      "Syncing CRM follow-ups for APAC",
-      "Preparing discovery brief for Elon",
-    ],
-  },
-  {
     id: "x1",
     name: "X1",
     role: "Marketing Director",
@@ -120,34 +68,60 @@ const DIRECTORS = [
     ],
   },
   {
-    id: "putin",
-    name: "Putin",
-    role: "Business Idea & Research Director",
-    accent: "#F59E0B",
-    accentHex: 0xf59e0b,
-    pos: [0, 0, -2.2],
-    rugColor: 0xf59e0b,
-    suitColor: 0x27272a,
-    shirtColor: 0xfafaf9,
-    tieColor: 0xf59e0b,
-    skinColor: 0xf6cfb5,
-    hairColor: 0x94a3b8,
-    hairStyle: "trim",
+    id: "x3",
+    name: "X3",
+    role: "Sales Director",
+    accent: "#3B82F6",
+    accentHex: 0x3b82f6,
+    pos: [-8.2, 0, -2.2],
+    rugColor: 0x3b82f6,
+    suitColor: 0x172554,
+    shirtColor: 0xf8fafc,
+    tieColor: 0x60a5fa,
+    skinColor: 0xf7d0b0,
+    hairColor: 0x1e293b,
+    hairStyle: "sleek",
     glasses: "none",
     headset: false,
-    sternBrows: true,
+    sternBrows: false,
     outfitType: "blazer",
-    deskProp: "strategy",
-    screenTheme: "research",
+    deskProp: "mug",
+    screenTheme: "revenue",
     demoTasks: [
-      "Mapping blue-ocean AI moats",
-      "Synthesizing competitor pricing intel",
-      "Validating venture unit economics",
+      "Closing Q4 enterprise AI partnership",
+      "Forecasting ARR pipeline targets",
+      "Structuring Fortune 500 AI SLA",
     ],
   },
   {
-    id: "russel",
-    name: "Russel",
+    id: "x4",
+    name: "X4",
+    role: "Assistant Sales Director",
+    accent: "#06B6D4",
+    accentHex: 0x06b6d4,
+    pos: [-8.2, 0, 3.2],
+    rugColor: 0x06b6d4,
+    suitColor: 0x0284c7,
+    shirtColor: 0xe0f2fe,
+    tieColor: 0x0e7490,
+    skinColor: 0xf2c5a0,
+    hairColor: 0x334155,
+    hairStyle: "parted",
+    glasses: "none",
+    headset: true,
+    sternBrows: false,
+    outfitType: "sweater",
+    deskProp: "mug",
+    screenTheme: "crm",
+    demoTasks: [
+      "Qualifying inbound enterprise leads",
+      "Syncing CRM follow-ups for APAC",
+      "Preparing discovery brief for X3",
+    ],
+  },
+  {
+    id: "x5",
+    name: "X5",
     role: "Google Colab Director",
     accent: "#10B981",
     accentHex: 0x10b981,
@@ -171,7 +145,40 @@ const DIRECTORS = [
       "Evaluating checkpoint loss on Colab",
     ],
   },
+  {
+    id: "x6",
+    name: "X6",
+    role: "Business Idea & Research Director",
+    accent: "#F59E0B",
+    accentHex: 0xf59e0b,
+    pos: [0, 0, -2.2],
+    rugColor: 0xf59e0b,
+    suitColor: 0x27272a,
+    shirtColor: 0xfafaf9,
+    tieColor: 0xf59e0b,
+    skinColor: 0xf6cfb5,
+    hairColor: 0x94a3b8,
+    hairStyle: "trim",
+    glasses: "none",
+    headset: false,
+    sternBrows: true,
+    outfitType: "blazer",
+    deskProp: "strategy",
+    screenTheme: "research",
+    demoTasks: [
+      "Mapping blue-ocean AI moats",
+      "Synthesizing competitor pricing intel",
+      "Validating venture unit economics",
+    ],
+  },
 ];
+
+const LEGACY_AGENT_ALIASES = {
+  elon: "x3",
+  james: "x4",
+  russel: "x5",
+  putin: "x6",
+};
 
 const DIRECTOR_MAP = Object.fromEntries(DIRECTORS.map((d) => [d.id, d]));
 
@@ -260,10 +267,32 @@ const CHIT_CHAT_PAIRS = [
   ["How's the pipeline?", "Up and to the right!"],
 ];
 
+const PINGPONG_POS = { x: -1.0, z: 8.6 };
+const PINGPONG_SEATS = [
+  { x: -2.65, z: 8.6, faceX: -1.0, faceZ: 8.6 },
+  { x: 0.65, z: 8.6, faceX: -1.0, faceZ: 8.6 },
+];
+const PINGPONG_LINES = ["🏓 Nice shot!", "Rematch!"];
+
+const ARCADE_POS = { x: 6.8, z: 8.8 };
+const ARCADE_SPOT = { x: 6.8, z: 7.45, faceX: 6.8, faceZ: 8.8 };
+const ARCADE_LINES = ["🕹️ New high score!", "One more round!"];
+
+const PARTY_SPOTS = [
+  { x: -1.6, z: 0.4 },
+  { x: -0.5, z: 0.7 },
+  { x: 0.6, z: 0.4 },
+  { x: 1.6, z: 0.7 },
+  { x: -1.0, z: -0.4 },
+  { x: 1.0, z: -0.4 },
+];
+
 const appState = {
   soundEnabled: false,
   demoActive: false,
   demoTimer: null,
+  partyMode: false,
+  lightingMode: "day", // day | sunset | night
   audioCtx: null,
   serverOnline: true,
   selectedDirectorId: null,
@@ -336,19 +365,26 @@ function playChime(kind) {
     }
     const ctx = appState.audioCtx;
     const now = ctx.currentTime;
-    const notes = kind === "done" ? [523.25, 659.25, 783.99] : [440, 587.33];
+    const notes =
+      kind === "done"
+        ? [523.25, 659.25, 783.99]
+        : kind === "arcade"
+          ? [330, 440, 554.37, 659.25]
+          : kind === "chirp"
+            ? [880, 1174.66]
+            : [440, 587.33];
     notes.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-      gain.gain.setValueAtTime(0.0001, now + idx * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.04, now + idx * 0.08 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.24);
+      osc.type = kind === "arcade" ? "square" : "sine";
+      osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.07);
+      gain.gain.exponentialRampToValueAtTime(kind === "arcade" ? 0.025 : 0.04, now + idx * 0.07 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.07 + 0.2);
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(now + idx * 0.08);
-      osc.stop(now + idx * 0.08 + 0.25);
+      osc.start(now + idx * 0.07);
+      osc.stop(now + idx * 0.07 + 0.21);
     });
   } catch {
     // Ignore autoplay errors.
@@ -417,6 +453,10 @@ function initNavGrid() {
 
   // Freestanding whiteboard
   blockAabb(1.9, 4.5, 8.1, 9.1, 0.6);
+
+  // Mini Ping-Pong table & Retro Arcade cabinet
+  blockAabb(-2.2, 0.2, 7.9, 9.3, 0.42);
+  blockAabb(6.35, 7.25, 8.35, 9.25, 0.42);
 
   // Coffee bar counter, café table, lounge sofa & beanbag
   blockAabb(12.3, 13.7, 6.1, 8.7, 0.6);
@@ -1058,17 +1098,31 @@ function createKpiWall(scene) {
 
 // ---------- High-Rise Penthouse Architecture, Lounge & Coffee Corner ----------
 
-function createSkyDomeTexture() {
+function createSkyDomeTexture(mode = "day") {
   const canvas = document.createElement("canvas");
   canvas.width = 64;
   canvas.height = 512;
   const ctx = canvas.getContext("2d");
   const grad = ctx.createLinearGradient(0, 0, 0, 512);
-  grad.addColorStop(0.0, "#7dd3fc");
-  grad.addColorStop(0.38, "#cfe4ff");
-  grad.addColorStop(0.52, "#e0efff");
-  grad.addColorStop(0.7, "#b8d0eb");
-  grad.addColorStop(1.0, "#8fa8c8");
+  if (mode === "sunset") {
+    grad.addColorStop(0.0, "#7c2d12");
+    grad.addColorStop(0.32, "#ea580c");
+    grad.addColorStop(0.5, "#fdba74");
+    grad.addColorStop(0.7, "#c2410c");
+    grad.addColorStop(1.0, "#431407");
+  } else if (mode === "night") {
+    grad.addColorStop(0.0, "#020617");
+    grad.addColorStop(0.38, "#0f172a");
+    grad.addColorStop(0.52, "#1e1b4b");
+    grad.addColorStop(0.72, "#0f172a");
+    grad.addColorStop(1.0, "#020617");
+  } else {
+    grad.addColorStop(0.0, "#7dd3fc");
+    grad.addColorStop(0.38, "#cfe4ff");
+    grad.addColorStop(0.52, "#e0efff");
+    grad.addColorStop(0.7, "#b8d0eb");
+    grad.addColorStop(1.0, "#8fa8c8");
+  }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 64, 512);
   const tex = new THREE.CanvasTexture(canvas);
@@ -1076,12 +1130,281 @@ function createSkyDomeTexture() {
   return tex;
 }
 
-function buildPenthouseEnvironment(scene) {
-  // Full spherical sky dome so 360° orbit (including underneath) has zero clipping
-  const skyDome = new THREE.Mesh(
-    new THREE.SphereGeometry(165, 32, 24),
-    new THREE.MeshBasicMaterial({ map: createSkyDomeTexture(), side: THREE.BackSide, fog: false })
+function tagPropAction(object, actionName) {
+  object.traverse((child) => {
+    if (child.isMesh) {
+      child.userData.propAction = actionName;
+      clickableObjects.push(child);
+    }
+  });
+}
+
+function buildPingPongTable(scene) {
+  const group = new THREE.Group();
+  group.position.set(PINGPONG_POS.x, 0, PINGPONG_POS.z);
+
+  const tableMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4 });
+  const lineMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+  const metalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5, roughness: 0.35 });
+  const netMat = new THREE.MeshStandardMaterial({
+    color: 0xe2e8f0,
+    transparent: true,
+    opacity: 0.72,
+    side: THREE.DoubleSide,
+  });
+
+  const top = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.08, 1.32), tableMat);
+  top.position.y = 0.74;
+  top.castShadow = true;
+  top.receiveShadow = true;
+  group.add(top);
+
+  const centerLine = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.01, 0.03), lineMat);
+  centerLine.position.y = 0.782;
+  group.add(centerLine);
+
+  const net = new THREE.Mesh(new THREE.PlaneGeometry(1.34, 0.16), netMat);
+  net.rotation.y = Math.PI / 2;
+  net.position.set(0, 0.86, 0);
+  group.add(net);
+
+  [
+    [-0.95, -0.5],
+    [0.95, -0.5],
+    [-0.95, 0.5],
+    [0.95, 0.5],
+  ].forEach(([lx, lz]) => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.72, 8), metalMat);
+    leg.position.set(lx, 0.36, lz);
+    leg.castShadow = true;
+    group.add(leg);
+  });
+
+  const makePaddle = (xPos, colorHex) => {
+    const pGroup = new THREE.Group();
+    pGroup.position.set(xPos, 0.88, 0);
+    const blade = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.11, 0.02, 14),
+      new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.45 })
+    );
+    blade.rotation.z = Math.PI / 2;
+    pGroup.add(blade);
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.12, 0.03), metalMat);
+    handle.position.y = -0.14;
+    pGroup.add(handle);
+    group.add(pGroup);
+    return pGroup;
+  };
+
+  const paddleL = makePaddle(-1.05, 0xef4444);
+  const paddleR = makePaddle(1.05, 0x0f172a);
+
+  const ball = new THREE.Mesh(
+    new THREE.SphereGeometry(0.045, 12, 10),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfef08a, emissiveIntensity: 0.25 })
   );
+  ball.position.set(0, 0.85, 0);
+  group.add(ball);
+
+  scene.add(group);
+  tagPropAction(group, "pingpong");
+
+  return { group, paddleL, paddleR, ball, rallyTimer: 0 };
+}
+
+function buildArcadeCabinet(scene) {
+  const group = new THREE.Group();
+  group.position.set(ARCADE_POS.x, 0, ARCADE_POS.z);
+  group.rotation.y = Math.PI; // Faces -z toward office
+
+  const cabMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.42, metalness: 0.2 });
+  const trimMat = new THREE.MeshStandardMaterial({
+    color: 0x6366f1,
+    emissive: 0x6366f1,
+    emissiveIntensity: 0.35,
+  });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.84, 1.82, 0.78), cabMat);
+  body.position.y = 0.91;
+  body.castShadow = true;
+  group.add(body);
+
+  const marquee = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.22, 0.82), trimMat);
+  marquee.position.y = 1.72;
+  group.add(marquee);
+
+  const controlDeck = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.12, 0.32), cabMat);
+  controlDeck.position.set(0, 0.94, 0.45);
+  group.add(controlDeck);
+
+  const stick = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.02, 0.02, 0.14, 8),
+    new THREE.MeshStandardMaterial({ color: 0xef4444 })
+  );
+  stick.position.set(-0.18, 1.04, 0.46);
+  group.add(stick);
+
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext("2d");
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+
+  const screen = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.68, 0.56),
+    new THREE.MeshStandardMaterial({
+      map: tex,
+      emissiveMap: tex,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: 0.85,
+    })
+  );
+  screen.position.set(0, 1.32, 0.4);
+  screen.rotation.x = -0.18;
+  group.add(screen);
+
+  scene.add(group);
+  tagPropAction(group, "arcade");
+
+  const palettes = [
+    ["#38bdf8", "#8b5cf6"],
+    ["#10b981", "#f59e0b"],
+    ["#ec4899", "#6366f1"],
+  ];
+
+  return {
+    group,
+    paletteIdx: 0,
+    drawScreen(t) {
+      const [c1, c2] = palettes[this.paletteIdx % palettes.length];
+      ctx.fillStyle = "#050816";
+      ctx.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 6; i++) {
+        const y = 22 + ((i * 18 + Math.floor(t * 16)) % 88);
+        ctx.fillStyle = i % 2 === 0 ? c1 : c2;
+        ctx.fillRect(14 + i * 18, y, 12, 12);
+      }
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(52 + Math.sin(t * 4) * 32, 110, 24, 8);
+      tex.needsUpdate = true;
+    },
+  };
+}
+
+function buildLiteBot(scene) {
+  const root = new THREE.Group();
+  root.position.set(2.5, 0, 0.5);
+  const body = new THREE.Group();
+  root.add(body);
+
+  const shellMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.1 });
+  const visorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.2 });
+  const glowMat = new THREE.MeshStandardMaterial({
+    color: 0x38bdf8,
+    emissive: 0x38bdf8,
+    emissiveIntensity: 0.9,
+  });
+  const accentMat = new THREE.MeshStandardMaterial({
+    color: 0x6366f1,
+    emissive: 0x6366f1,
+    emissiveIntensity: 0.35,
+  });
+
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.16, 8, 14), shellMat);
+  torso.position.y = 0.24;
+  torso.castShadow = true;
+  body.add(torso);
+
+  const chestBadge = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.04), accentMat);
+  chestBadge.position.set(0, 0.24, 0.17);
+  body.add(chestBadge);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 20, 16), shellMat);
+  head.scale.set(1.12, 0.94, 0.98);
+  head.position.set(0, 0.52, 0.02);
+  head.castShadow = true;
+  body.add(head);
+
+  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, 0.06), visorMat);
+  visor.position.set(0, 0.52, 0.19);
+  body.add(visor);
+
+  [-0.075, 0.075].forEach((ex) => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), glowMat);
+    eye.position.set(ex, 0.52, 0.22);
+    body.add(eye);
+  });
+
+  [-0.14, 0.14].forEach((ex, i) => {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.14, 6), accentMat);
+    ear.position.set(ex, 0.72, 0);
+    ear.rotation.z = i === 0 ? 0.22 : -0.22;
+    body.add(ear);
+  });
+
+  const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.025, 0.22, 6, 8), glowMat);
+  tail.position.set(0, 0.34, -0.22);
+  tail.rotation.x = -0.6;
+  body.add(tail);
+
+  scene.add(root);
+  tagPropAction(root, "litebot");
+
+  return {
+    root,
+    body,
+    tail,
+    waypoints: [],
+    timer: 3,
+    spinTimer: 0,
+    napping: false,
+  };
+}
+
+function buildPartyRig(scene) {
+  const group = new THREE.Group();
+  group.position.set(0, 4.4, 0.5);
+  group.visible = false;
+
+  const ball = new THREE.Mesh(
+    new THREE.SphereGeometry(0.46, 14, 10),
+    new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      metalness: 0.9,
+      roughness: 0.15,
+      flatShading: true,
+    })
+  );
+  group.add(ball);
+
+  const cord = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.015, 0.015, 1.8, 6),
+    new THREE.MeshStandardMaterial({ color: 0x334155 })
+  );
+  cord.position.y = 0.9;
+  group.add(cord);
+
+  const lightA = new THREE.PointLight(0xd946ef, 3.2, 16);
+  lightA.position.set(-2.5, -1.2, 1.5);
+  group.add(lightA);
+
+  const lightB = new THREE.PointLight(0x38bdf8, 3.2, 16);
+  lightB.position.set(2.5, -1.2, -1.5);
+  group.add(lightB);
+
+  scene.add(group);
+  return { group, ball, lightA, lightB };
+}
+
+function buildPenthouseEnvironment(scene) {
+  // Full spherical sky dome so 360° orbit has zero clipping
+  const skyDomeMat = new THREE.MeshBasicMaterial({
+    map: createSkyDomeTexture("day"),
+    side: THREE.BackSide,
+    fog: false,
+  });
+  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(165, 32, 24), skyDomeMat);
   scene.add(skyDome);
 
   const floorTex = createWoodFloorTexture();
@@ -1204,7 +1527,14 @@ function buildPenthouseEnvironment(scene) {
 
   // Stylized City Skyline only behind back & left panoramic windows (zero front/right obstruction)
   const skyTex = createSkyscraperTexture();
-  const towerMatA = new THREE.MeshStandardMaterial({ map: skyTex, roughness: 0.45, metalness: 0.2 });
+  const towerMatA = new THREE.MeshStandardMaterial({
+    map: skyTex,
+    emissiveMap: skyTex,
+    emissive: new THREE.Color(0xfef08a),
+    emissiveIntensity: 0.0,
+    roughness: 0.45,
+    metalness: 0.2,
+  });
   const towerMatB = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.55, metalness: 0.15 });
   const towerSpecs = [
     [-28, -22, 6, 28, 6],
@@ -1242,6 +1572,23 @@ function buildPenthouseEnvironment(scene) {
   // Cozy Coffee Bar & Lounge Corner (front-right corner)
   buildCoffeeLoungeArea(scene);
 
+  // Interactive Mini Ping-Pong Table, Retro Arcade & LiteBot Robo-Cat
+  const pingPongRig = buildPingPongTable(scene);
+  const arcadeRig = buildArcadeCabinet(scene);
+  const liteBotRig = buildLiteBot(scene);
+  const partyRig = buildPartyRig(scene);
+
+  // Warm night-mode desk/lounge lights
+  const nightLamps = [
+    new THREE.PointLight(0xfbbf24, 0, 14),
+    new THREE.PointLight(0x60a5fa, 0, 14),
+    new THREE.PointLight(0xf472b6, 0, 14),
+  ];
+  nightLamps[0].position.set(11.4, 2.8, 8.6);
+  nightLamps[1].position.set(-8.2, 2.6, 0.5);
+  nightLamps[2].position.set(8.2, 2.6, 0.5);
+  nightLamps.forEach((l) => scene.add(l));
+
   // Potted Indoor Plants
   [
     [-14.3, -4.2, "palm"],
@@ -1251,6 +1598,8 @@ function buildPenthouseEnvironment(scene) {
     [-4.6, -9.8, "snake"],
     [4.6, -9.8, "palm"],
   ].forEach(([px, pz, kind]) => buildPlant(scene, px, pz, kind));
+
+  return { skyDomeMat, towerMatA, pingPongRig, arcadeRig, liteBotRig, partyRig, nightLamps };
 }
 
 function buildCoffeeLoungeArea(scene) {
@@ -1283,22 +1632,25 @@ function buildCoffeeLoungeArea(scene) {
   counterTop.castShadow = true;
   lounge.add(counterTop);
 
-  // Espresso Machine
+  // Espresso Machine (clickable!)
+  const espressoGroup = new THREE.Group();
   const machineBody = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.48, 0.62), chromeMat);
   machineBody.position.set(1.68, 1.24, -1.55);
   machineBody.castShadow = true;
-  lounge.add(machineBody);
+  espressoGroup.add(machineBody);
 
   const machineTop = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.08, 0.56), darkMat);
   machineTop.position.set(1.68, 1.5, -1.55);
-  lounge.add(machineTop);
+  espressoGroup.add(machineTop);
 
   const glowBar = new THREE.Mesh(
     new THREE.BoxGeometry(0.03, 0.04, 0.42),
     new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.85 })
   );
   glowBar.position.set(1.4, 1.28, -1.55);
-  lounge.add(glowBar);
+  espressoGroup.add(glowBar);
+  lounge.add(espressoGroup);
+  tagPropAction(espressoGroup, "espresso");
 
   // Cup stacks & coffee canister on counter
   const cupMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3 });
@@ -2197,6 +2549,20 @@ function sendToConfSeat(rig, seat, duration, turnIdx, totalCount, line) {
 }
 
 function pickNextIdleActivity(rig) {
+  if (appState.partyMode) {
+    const idx = DIRECTORS.findIndex((d) => d.id === rig.dir.id);
+    const spot = PARTY_SPOTS[idx % PARTY_SPOTS.length];
+    sendToDestination(
+      rig,
+      new THREE.Vector3(spot.x, 0, spot.z),
+      new THREE.Vector3(0, 0, 0.5),
+      "walk_to_party",
+      20,
+      Math.random() < 0.5 ? "🎵" : "🪩"
+    );
+    return;
+  }
+
   const freePeers = DIRECTORS.map((d) => directorRigs[d.id]).filter(
     (other) =>
       other &&
@@ -2209,8 +2575,38 @@ function pickNextIdleActivity(rig) {
 
   const roll = Math.random();
 
+  // Ping-pong rally (2 idle directors)
+  if (freePeers.length >= 1 && roll < 0.16) {
+    const partner = freePeers[Math.floor(Math.random() * freePeers.length)];
+    const duration = randRange(12, 18);
+    rig.fsm.partnerId = partner.dir.id;
+    rig.fsm.chatLine = PINGPONG_LINES[0];
+    rig.fsm.chatSpeakOffset = 0;
+    sendToDestination(
+      rig,
+      new THREE.Vector3(PINGPONG_SEATS[0].x, 0, PINGPONG_SEATS[0].z),
+      new THREE.Vector3(PINGPONG_SEATS[0].faceX, 0, PINGPONG_SEATS[0].faceZ),
+      "walk_to_pingpong",
+      duration,
+      ""
+    );
+
+    partner.fsm.partnerId = rig.dir.id;
+    partner.fsm.chatLine = PINGPONG_LINES[1];
+    partner.fsm.chatSpeakOffset = 1;
+    sendToDestination(
+      partner,
+      new THREE.Vector3(PINGPONG_SEATS[1].x, 0, PINGPONG_SEATS[1].z),
+      new THREE.Vector3(PINGPONG_SEATS[1].faceX, 0, PINGPONG_SEATS[1].faceZ),
+      "walk_to_pingpong",
+      duration,
+      ""
+    );
+    return;
+  }
+
   // Group meetings when 1+ peers are free (2-3 in Glass Pod, 2-4 at Conference Table, or 2 in Aisle)
-  if (freePeers.length >= 1 && roll < 0.24) {
+  if (freePeers.length >= 1 && roll < 0.34) {
     const pod = POD_MEETINGS[Math.floor(Math.random() * POD_MEETINGS.length)];
     const group = [rig, ...freePeers.slice(0, Math.min(2, freePeers.length))];
     const duration = randRange(12, 20);
@@ -2317,7 +2713,20 @@ function pickNextIdleActivity(rig) {
     return;
   }
 
-  if (soloRoll < 0.88) {
+  if (soloRoll < 0.84) {
+    // Retro Arcade Cabinet
+    sendToDestination(
+      rig,
+      new THREE.Vector3(ARCADE_SPOT.x, 0, ARCADE_SPOT.z),
+      new THREE.Vector3(ARCADE_SPOT.faceX, 0, ARCADE_SPOT.faceZ),
+      "walk_to_arcade",
+      randRange(10, 16),
+      ARCADE_LINES[Math.floor(Math.random() * ARCADE_LINES.length)]
+    );
+    return;
+  }
+
+  if (soloRoll < 0.92) {
     const cSpot = COFFEE_SPOTS[Math.floor(Math.random() * COFFEE_SPOTS.length)];
     sendToDestination(
       rig,
@@ -2360,6 +2769,34 @@ function updateBubbleUi(rig, t) {
     return;
   }
 
+  if (fsm.funReaction && fsm.funReaction.until > t) {
+    bubbleEl.hidden = false;
+    bubbleEl.classList.add("is-emote");
+    bubbleEl.textContent = fsm.funReaction.kind === "cheer" ? "🎉" : "☕";
+    return;
+  }
+
+  if (fsm.phase === "party_dance") {
+    bubbleEl.hidden = false;
+    bubbleEl.classList.add("is-emote");
+    bubbleEl.textContent = (Math.floor(t * 1.5) + fsm.groupTurn) % 2 === 0 ? "🎵" : "🪩";
+    return;
+  }
+
+  if (fsm.funReaction && fsm.funReaction.until > t) {
+    bubbleEl.hidden = false;
+    bubbleEl.classList.add("is-emote");
+    bubbleEl.textContent = fsm.funReaction.kind === "cheer" ? "🎉" : "☕";
+    return;
+  }
+
+  if (fsm.phase === "party_dance") {
+    bubbleEl.hidden = false;
+    bubbleEl.classList.add("is-emote");
+    bubbleEl.textContent = (Math.floor(t * 1.5) + fsm.groupTurn) % 2 === 0 ? "🎵" : "🪩";
+    return;
+  }
+
   if (fsm.phase === "drink_coffee") {
     bubbleEl.hidden = false;
     bubbleEl.classList.add("is-emote");
@@ -2377,7 +2814,8 @@ function updateBubbleUi(rig, t) {
   if (
     (fsm.phase === "whiteboard_brainstorm" ||
       fsm.phase === "kpi_admire" ||
-      fsm.phase === "office_stretch") &&
+      fsm.phase === "office_stretch" ||
+      fsm.phase === "play_arcade") &&
     fsm.emote
   ) {
     bubbleEl.hidden = false;
@@ -2410,7 +2848,7 @@ function updateBubbleUi(rig, t) {
     }
   }
 
-  if (fsm.phase === "chit_chat" && fsm.chatLine) {
+  if ((fsm.phase === "chit_chat" || fsm.phase === "play_pingpong") && fsm.chatLine) {
     const turn = Math.floor(t / 2.2) % 2;
     if (turn === fsm.chatSpeakOffset) {
       bubbleEl.hidden = false;
@@ -2537,7 +2975,8 @@ function renderActivityFeed(activityLog) {
 
   feedEl.innerHTML = list
     .map((item) => {
-      const dir = DIRECTOR_MAP[item.agent] || { name: item.name || item.agent, accent: "#3b82f6" };
+      const canonicalId = LEGACY_AGENT_ALIASES[item.agent] || item.agent;
+      const dir = DIRECTOR_MAP[canonicalId] || { name: item.name || item.agent, accent: "#3b82f6" };
       const t = formatMytTime(item.timestamp);
       const verb =
         item.state === "working" ? "started:" : item.state === "done" ? "completed:" : "went idle:";
@@ -2829,9 +3268,137 @@ function init() {
   scene.add(fillLight);
 
   initNavGrid();
-  buildPenthouseEnvironment(scene);
+  const env = buildPenthouseEnvironment(scene);
   const kpiWall = createKpiWall(scene);
   DIRECTORS.forEach((dir) => buildWorkstation(scene, dir));
+
+  // Lightweight 3D Particle System (confetti, sparkles, steam, hearts)
+  const particles = [];
+  function spawnBurst(origin, kind) {
+    const count = kind === "steam" ? 8 : 16;
+    const palette =
+      kind === "confetti"
+        ? [0x3b82f6, 0x10b981, 0xf59e0b, 0xd946ef, 0x38bdf8]
+        : kind === "hearts"
+          ? [0xf43f5e, 0x38bdf8, 0xa855f7]
+          : kind === "steam"
+            ? [0xf8fafc, 0xe2e8f0]
+            : [0xfef08a, 0x38bdf8, 0xffffff];
+    for (let i = 0; i < count; i++) {
+      const mat = new THREE.MeshBasicMaterial({
+        color: palette[i % palette.length],
+        transparent: true,
+        opacity: 0.92,
+      });
+      const size = kind === "steam" ? 0.08 : 0.06;
+      const mesh = new THREE.Mesh(
+        kind === "confetti" ? new THREE.BoxGeometry(size, size * 0.6, size * 0.2) : new THREE.SphereGeometry(size, 6, 6),
+        mat
+      );
+      mesh.position.set(
+        origin.x + (Math.random() - 0.5) * 0.4,
+        origin.y + (kind === "steam" ? 1.4 : 1.1),
+        origin.z + (Math.random() - 0.5) * 0.4
+      );
+      scene.add(mesh);
+      particles.push({
+        mesh,
+        vel: new THREE.Vector3(
+          (Math.random() - 0.5) * (kind === "steam" ? 0.4 : 2.6),
+          kind === "steam" ? 1.1 + Math.random() * 0.6 : 2.0 + Math.random() * 2.2,
+          (Math.random() - 0.5) * (kind === "steam" ? 0.4 : 2.6)
+        ),
+        life: kind === "steam" ? 1.4 : 1.1,
+        maxLife: kind === "steam" ? 1.4 : 1.1,
+        gravity: kind === "steam" ? -0.2 : 5.5,
+      });
+    }
+  }
+
+  // Lighting Mode Cycle (Day -> Sunset -> Night)
+  const lightingBtn = document.getElementById("lighting-toggle");
+  const lightingLabel = document.getElementById("lighting-label");
+  const applyLightingMode = (mode) => {
+    appState.lightingMode = mode;
+    if (env.skyDomeMat.map) env.skyDomeMat.map.dispose();
+    env.skyDomeMat.map = createSkyDomeTexture(mode);
+    env.skyDomeMat.needsUpdate = true;
+
+    if (mode === "sunset") {
+      lightingLabel.textContent = "🌇 Sunset";
+      scene.background.setHex(0xfed7aa);
+      scene.fog.color.setHex(0xfed7aa);
+      hemi.color.setHex(0xffedd5);
+      hemi.groundColor.setHex(0x9a3412);
+      hemi.intensity = 0.92;
+      sun.color.setHex(0xff9e44);
+      sun.intensity = 2.1;
+      sun.position.set(-22, 10, -14);
+      fillLight.intensity = 0.4;
+      env.towerMatA.emissiveIntensity = 0.25;
+      env.nightLamps.forEach((l) => (l.intensity = 1.2));
+    } else if (mode === "night") {
+      lightingLabel.textContent = "🌙 Night";
+      scene.background.setHex(0x0b1120);
+      scene.fog.color.setHex(0x0b1120);
+      hemi.color.setHex(0x3b82f6);
+      hemi.groundColor.setHex(0x0f172a);
+      hemi.intensity = 0.48;
+      sun.color.setHex(0x93c5fd);
+      sun.intensity = 0.6;
+      sun.position.set(-16, 22, -14);
+      fillLight.intensity = 0.25;
+      env.towerMatA.emissiveIntensity = 0.85;
+      env.nightLamps.forEach((l) => (l.intensity = 3.2));
+    } else {
+      lightingLabel.textContent = "☀️ Day";
+      scene.background.setHex(0xd7e9ff);
+      scene.fog.color.setHex(0xd7e9ff);
+      hemi.color.setHex(0xf8fbff);
+      hemi.groundColor.setHex(0xd8b88a);
+      hemi.intensity = 1.08;
+      sun.color.setHex(0xfff4e0);
+      sun.intensity = 2.05;
+      sun.position.set(-16, 22, -14);
+      fillLight.intensity = 0.55;
+      env.towerMatA.emissiveIntensity = 0.0;
+      env.nightLamps.forEach((l) => (l.intensity = 0));
+    }
+  };
+  lightingBtn.addEventListener("click", () => {
+    const order = ["day", "sunset", "night"];
+    const next = order[(order.indexOf(appState.lightingMode) + 1) % order.length];
+    applyLightingMode(next);
+  });
+
+  // Break Party Toggle
+  const partyBtn = document.getElementById("party-toggle");
+  partyBtn.addEventListener("click", () => {
+    appState.partyMode = !appState.partyMode;
+    partyBtn.setAttribute("aria-pressed", String(appState.partyMode));
+    partyBtn.classList.toggle("is-active", appState.partyMode);
+    env.partyRig.group.visible = appState.partyMode;
+
+    DIRECTORS.forEach((dir, idx) => {
+      const rig = directorRigs[dir.id];
+      if (!rig || rig.apiState !== "idle") return;
+      releaseGroupOrPartner(rig);
+      if (appState.partyMode) {
+        const spot = PARTY_SPOTS[idx % PARTY_SPOTS.length];
+        rig.fsm.groupTurn = idx;
+        sendToDestination(
+          rig,
+          new THREE.Vector3(spot.x, 0, spot.z),
+          new THREE.Vector3(0, 0, 0.5),
+          "walk_to_party",
+          25,
+          "🪩"
+        );
+      } else {
+        pickNextIdleActivity(rig);
+      }
+    });
+  });
 
   // Clock + HUD Bindings
   const clockEl = document.getElementById("live-clock");
@@ -2942,7 +3509,7 @@ function init() {
     if (event.key === "Escape" && appState.selectedDirectorId) closeDossierModal();
   });
 
-  document.querySelectorAll(".action-btn").forEach((btn) => {
+  document.querySelectorAll(".action-btn[data-action-state]").forEach((btn) => {
     btn.addEventListener("click", () => {
       if (!appState.selectedDirectorId) return;
       const dir = DIRECTOR_MAP[appState.selectedDirectorId];
@@ -2952,6 +3519,24 @@ function init() {
           ? ""
           : dir.demoTasks[Math.floor(Math.random() * dir.demoTasks.length)];
       postStatus(dir.id, nextState, task, kpiWall);
+    });
+  });
+
+  document.querySelectorAll(".action-btn[data-fun-action]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!appState.selectedDirectorId) return;
+      const rig = directorRigs[appState.selectedDirectorId];
+      if (!rig) return;
+      const action = btn.getAttribute("data-fun-action");
+      const nowSec = performance.now() / 1000;
+      rig.fsm.funReaction = { kind: action, until: nowSec + (action === "cheer" ? 4.2 : 5.5) };
+      if (action === "cheer") {
+        spawnBurst(rig.character.root.position, "confetti");
+        playChime("done");
+      } else {
+        spawnBurst(rig.character.root.position, "steam");
+        playChime("working");
+      }
     });
   });
 
@@ -2991,7 +3576,55 @@ function init() {
 
     const hits = raycaster.intersectObjects(clickableObjects, false);
     if (hits.length > 0) {
-      const directorId = hits[0].object.userData.directorId;
+      const hitData = hits[0].object.userData;
+      if (hitData.propAction === "pingpong") {
+        env.pingPongRig.rallyTimer = 5.0;
+        spawnBurst(new THREE.Vector3(PINGPONG_POS.x, 0.2, PINGPONG_POS.z), "sparkle");
+        playChime("working");
+        return;
+      }
+      if (hitData.propAction === "arcade") {
+        env.arcadeRig.paletteIdx += 1;
+        spawnBurst(new THREE.Vector3(ARCADE_POS.x, 0.4, ARCADE_POS.z), "sparkle");
+        playChime("arcade");
+        return;
+      }
+      if (hitData.propAction === "litebot") {
+        env.liteBotRig.spinTimer = 1.6;
+        spawnBurst(env.liteBotRig.root.position, "hearts");
+        playChime("chirp");
+        return;
+      }
+      if (hitData.propAction === "espresso") {
+        spawnBurst(new THREE.Vector3(12.9, 0.2, 7.2), "steam");
+        playChime("working");
+        // Invite nearest idle director over for espresso
+        let nearest = null;
+        let bestDist = Infinity;
+        for (const rig of Object.values(directorRigs)) {
+          if (rig.apiState === "idle" && !rig.fsm.groupId && !rig.fsm.partnerId) {
+            const d = rig.character.root.position.distanceTo(new THREE.Vector3(11.2, 0, 7.2));
+            if (d < bestDist) {
+              bestDist = d;
+              nearest = rig;
+            }
+          }
+        }
+        if (nearest) {
+          const cSpot = COFFEE_SPOTS[0];
+          sendToDestination(
+            nearest,
+            new THREE.Vector3(cSpot.x, 0, cSpot.z),
+            new THREE.Vector3(cSpot.faceX, 0, cSpot.faceZ),
+            "walk_to_coffee",
+            10,
+            "☕"
+          );
+        }
+        return;
+      }
+
+      const directorId = hitData.directorId;
       if (directorId) {
         focusDirectorCamera(directorId);
         openDossierModal(directorId);
@@ -3147,6 +3780,93 @@ function init() {
 
     controls.update();
 
+    // Update 3D Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        scene.remove(p.mesh);
+        p.mesh.geometry.dispose();
+        p.mesh.material.dispose();
+        particles.splice(i, 1);
+        continue;
+      }
+      p.vel.y -= p.gravity * dt;
+      p.mesh.position.addScaledVector(p.vel, dt);
+      p.mesh.rotation.x += dt * 4;
+      p.mesh.rotation.y += dt * 5;
+      p.mesh.material.opacity = Math.max(0, p.life / p.maxLife);
+    }
+
+    // Animate Retro Arcade Screen
+    env.arcadeRig.drawScreen(t);
+
+    // Animate Mini Ping-Pong Rally (either idle directors playing or user tapped)
+    const someonePingPong = Object.values(directorRigs).some((r) => r.fsm.phase === "play_pingpong");
+    if (env.pingPongRig.rallyTimer > 0) env.pingPongRig.rallyTimer = Math.max(0, env.pingPongRig.rallyTimer - dt);
+    if (someonePingPong || env.pingPongRig.rallyTimer > 0) {
+      const bx = Math.sin(t * 7.2) * 0.92;
+      const by = 0.85 + Math.abs(Math.sin(t * 7.2)) * 0.24;
+      const bz = Math.cos(t * 3.6) * 0.34;
+      env.pingPongRig.ball.position.set(bx, by, bz);
+      env.pingPongRig.paddleL.rotation.z = Math.sin(t * 7.2) * 0.45;
+      env.pingPongRig.paddleR.rotation.z = -Math.sin(t * 7.2) * 0.45;
+    } else {
+      env.pingPongRig.ball.position.set(0, 0.81, 0);
+      env.pingPongRig.paddleL.rotation.z = 0;
+      env.pingPongRig.paddleR.rotation.z = 0;
+    }
+
+    // Animate Autonomous LiteBot Mini Robo-Cat
+    const bot = env.liteBotRig;
+    bot.tail.rotation.z = Math.sin(t * 6) * 0.35;
+    if (bot.spinTimer > 0) {
+      bot.spinTimer = Math.max(0, bot.spinTimer - dt);
+      bot.body.rotation.y += dt * 12;
+      bot.body.position.y = Math.abs(Math.sin(t * 11)) * 0.24;
+    } else {
+      bot.body.rotation.y = THREE.MathUtils.lerp(bot.body.rotation.y, 0, 0.15);
+      if (bot.waypoints.length > 0) {
+        const target = bot.waypoints[0];
+        const dx = target.x - bot.root.position.x;
+        const dz = target.z - bot.root.position.z;
+        const d = Math.hypot(dx, dz);
+        if (d < 0.08) {
+          bot.waypoints.shift();
+        } else {
+          const step = Math.min(d, 1.8 * dt);
+          bot.root.position.x += (dx / d) * step;
+          bot.root.position.z += (dz / d) * step;
+          bot.root.rotation.y = lerpAngle(bot.root.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 8));
+        }
+        bot.body.position.y = Math.abs(Math.sin(t * 10)) * 0.05;
+      } else {
+        bot.body.position.y = Math.sin(t * 2.5) * 0.015;
+        bot.timer -= dt;
+        if (bot.timer <= 0) {
+          bot.timer = randRange(5, 10);
+          const idleList = Object.values(directorRigs).filter((r) => r.apiState === "idle");
+          if (Math.random() < 0.5 && idleList.length > 0) {
+            const targetRig = idleList[Math.floor(Math.random() * idleList.length)];
+            const p = targetRig.character.root.position;
+            bot.waypoints = computeWalkPath(bot.root.position, new THREE.Vector3(p.x + 0.5, 0, p.z + 0.4));
+          } else {
+            const spot = LOUNGE_SPOTS[Math.floor(Math.random() * LOUNGE_SPOTS.length)];
+            bot.waypoints = computeWalkPath(bot.root.position, new THREE.Vector3(spot.x, 0, spot.z));
+          }
+        }
+      }
+    }
+
+    // Animate Break Party Disco Ball & Spotlights
+    if (appState.partyMode) {
+      env.partyRig.ball.rotation.y += dt * 1.8;
+      env.partyRig.lightA.color.setHSL((t * 0.4) % 1, 0.9, 0.55);
+      env.partyRig.lightB.color.setHSL((t * 0.4 + 0.5) % 1, 0.9, 0.55);
+      env.partyRig.lightA.position.x = Math.cos(t * 2) * 3.2;
+      env.partyRig.lightB.position.x = -Math.cos(t * 2) * 3.2;
+    }
+
     DIRECTORS.forEach((dir, idx) => {
       const rig = directorRigs[dir.id];
       if (!rig) return;
@@ -3240,6 +3960,9 @@ function init() {
             else if (fsm.phase === "walk_to_whiteboard") fsm.phase = "whiteboard_brainstorm";
             else if (fsm.phase === "walk_to_kpi") fsm.phase = "kpi_admire";
             else if (fsm.phase === "walk_to_stretch") fsm.phase = "office_stretch";
+            else if (fsm.phase === "walk_to_pingpong") fsm.phase = "play_pingpong";
+            else if (fsm.phase === "walk_to_arcade") fsm.phase = "play_arcade";
+            else if (fsm.phase === "walk_to_party") fsm.phase = "party_dance";
             else fsm.phase = "desk_rest";
           }
         } else if (fsm.phase === "desk_rest" || fsm.phase === "desk_nap") {
@@ -3304,7 +4027,41 @@ function init() {
           c.leftLeg.rotation.x = THREE.MathUtils.lerp(c.leftLeg.rotation.x, 0, 0.2);
           c.rightLeg.rotation.x = THREE.MathUtils.lerp(c.rightLeg.rotation.x, 0, 0.2);
 
-          if (fsm.phase === "drink_coffee") {
+          if (fsm.funReaction && fsm.funReaction.until > t) {
+            if (fsm.funReaction.kind === "cheer") {
+              c.handMug.visible = false;
+              c.bodyRoot.position.y = Math.abs(Math.sin(t * 8.5)) * 0.24;
+              c.bodyRoot.rotation.y = (t * 4.5) % (Math.PI * 2);
+              c.leftArm.shoulder.rotation.x = -2.5;
+              c.rightArm.shoulder.rotation.x = -2.5;
+              c.mouth.scale.set(1.4, 1.4, 1);
+            } else {
+              c.handMug.visible = true;
+              const sip = Math.max(0, Math.sin(t * 2.4));
+              c.rightArm.shoulder.rotation.x = -0.95 - sip * 0.55;
+              c.headGroup.rotation.x = -sip * 0.12;
+            }
+          } else if (fsm.phase === "party_dance") {
+            c.handMug.visible = false;
+            c.bodyRoot.position.y = Math.abs(Math.sin(t * 6.5 + idx)) * 0.14;
+            c.bodyRoot.rotation.z = Math.sin(t * 4.5 + idx) * 0.14;
+            c.leftArm.shoulder.rotation.x = -1.6 + Math.sin(t * 6.5 + idx) * 0.65;
+            c.rightArm.shoulder.rotation.x = -1.6 - Math.sin(t * 6.5 + idx) * 0.65;
+            c.leftArm.shoulder.rotation.z = 0.28;
+            c.rightArm.shoulder.rotation.z = -0.28;
+            c.mouth.scale.set(1.3, 1.3, 1);
+          } else if (fsm.phase === "play_pingpong") {
+            c.handMug.visible = false;
+            c.rightArm.shoulder.rotation.x = -1.1 + Math.sin(t * 7.2 + idx) * 0.55;
+            c.rightArm.shoulder.rotation.z = -0.25;
+            c.leftArm.shoulder.rotation.x = -0.35;
+            c.bodyRoot.position.y = Math.abs(Math.sin(t * 5.2)) * 0.05;
+          } else if (fsm.phase === "play_arcade") {
+            c.handMug.visible = false;
+            c.leftArm.shoulder.rotation.x = -1.0 + Math.sin(t * 14) * 0.16;
+            c.rightArm.shoulder.rotation.x = -1.0 + Math.cos(t * 14) * 0.16;
+            c.headGroup.rotation.y = Math.sin(t * 3) * 0.08;
+          } else if (fsm.phase === "drink_coffee") {
             c.handMug.visible = true;
             const sipCycle = Math.max(0, Math.sin(t * 1.9 + idx));
             c.rightArm.shoulder.rotation.x = -0.95 - sipCycle * 0.55;
