@@ -1085,12 +1085,6 @@ function buildPenthouseEnvironment(scene) {
     [-15.7, -4.0],
     [-15.7, 4.0],
     [-15.7, 11.7],
-    [15.7, -4.0],
-    [15.7, 4.0],
-    [15.7, 11.7],
-    [-8.0, 11.7],
-    [0, 11.7],
-    [8.0, 11.7],
   ];
   colPositions.forEach(([cx, cz]) => {
     const col = new THREE.Mesh(new THREE.BoxGeometry(0.62, 5.4, 0.62), whiteColMat);
@@ -1100,46 +1094,35 @@ function buildPenthouseEnvironment(scene) {
     scene.add(col);
   });
 
-  // Top & bottom perimeter beams on all 4 sides
-  [
-    [0, 5.2, -11.7, 32, 0.42, 0.5],
-    [0, 5.2, 11.7, 32, 0.42, 0.5],
-    [-15.7, 5.2, 0, 0.5, 0.42, 24],
-    [15.7, 5.2, 0, 0.5, 0.42, 24],
-    [0, 0.06, -11.75, 31.8, 0.12, 0.16],
-    [0, 0.06, 11.75, 31.8, 0.12, 0.16],
-    [-15.75, 0.06, 0, 0.16, 0.12, 23.8],
-    [15.75, 0.06, 0, 0.16, 0.12, 23.8],
-  ].forEach(([bx, by, bz, bw, bh, bd]) => {
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), whiteColMat);
-    beam.position.set(bx, by, bz);
-    scene.add(beam);
-  });
+  // Top perimeter header beams on back & left panoramic walls
+  const backBeam = new THREE.Mesh(new THREE.BoxGeometry(32, 0.42, 0.5), whiteColMat);
+  backBeam.position.set(0, 5.2, -11.7);
+  scene.add(backBeam);
 
-  // Clear 4-sided panoramic glass curtain walls (non-blocking for raycasting)
+  const leftBeam = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 24), whiteColMat);
+  leftBeam.position.set(-15.7, 5.2, 0);
+  scene.add(leftBeam);
+
+  // Clear 2-sided panoramic glass windows (back + left walls only; front & right stay open)
   const glassMat = new THREE.MeshPhysicalMaterial({
     color: 0xdbeafe,
     transparent: true,
-    opacity: 0.14,
+    opacity: 0.16,
     roughness: 0.08,
     metalness: 0.08,
     depthWrite: false,
-    side: THREE.DoubleSide,
   });
 
-  const curtainWalls = [
-    { w: 31.2, h: 5.0, pos: [0, 2.5, -11.75], rotY: 0 },
-    { w: 31.2, h: 5.0, pos: [0, 2.5, 11.75], rotY: 0 },
-    { w: 23.4, h: 5.0, pos: [-15.75, 2.5, 0], rotY: Math.PI / 2 },
-    { w: 23.4, h: 5.0, pos: [15.75, 2.5, 0], rotY: Math.PI / 2 },
-  ];
-  curtainWalls.forEach(({ w, h, pos, rotY }) => {
-    const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), glassMat);
-    pane.position.set(...pos);
-    pane.rotation.y = rotY;
-    pane.raycast = () => {};
-    scene.add(pane);
-  });
+  const backGlass = new THREE.Mesh(new THREE.PlaneGeometry(31.2, 5.0), glassMat);
+  backGlass.position.set(0, 2.5, -11.75);
+  backGlass.raycast = () => {};
+  scene.add(backGlass);
+
+  const leftGlass = new THREE.Mesh(new THREE.PlaneGeometry(23.4, 5.0), glassMat);
+  leftGlass.rotation.y = Math.PI / 2;
+  leftGlass.position.set(-15.75, 2.5, 0);
+  leftGlass.raycast = () => {};
+  scene.add(leftGlass);
 
   const mullionMat = new THREE.MeshStandardMaterial({
     color: 0xcbd5e1,
@@ -1147,59 +1130,43 @@ function buildPenthouseEnvironment(scene) {
     roughness: 0.35,
   });
   for (let x = -12; x <= 12; x += 4) {
-    [-11.75, 11.75].forEach((mz) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.08, 5.0, 0.08), mullionMat);
-      m.position.set(x, 2.5, mz);
-      scene.add(m);
-    });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.08, 5.0, 0.08), mullionMat);
+    m.position.set(x, 2.5, -11.75);
+    scene.add(m);
   }
   for (let z = -8; z <= 8; z += 4) {
-    [-15.75, 15.75].forEach((mx) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(0.08, 5.0, 0.08), mullionMat);
-      m.position.set(mx, 2.5, z);
-      scene.add(m);
-    });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.08, 5.0, 0.08), mullionMat);
+    m.position.set(-15.75, 2.5, z);
+    scene.add(m);
   }
 
-  // Dense 360° City Skyline Ring around the entire penthouse
+  // Stylized City Skyline only behind back & left panoramic windows (zero front/right obstruction)
   const skyTex = createSkyscraperTexture();
   const towerMatA = new THREE.MeshStandardMaterial({ map: skyTex, roughness: 0.45, metalness: 0.2 });
   const towerMatB = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.55, metalness: 0.15 });
-  const towerMatC = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.5, metalness: 0.25 });
-  const towerMats = [towerMatA, towerMatB, towerMatC];
-
-  const ringSpecs = [
-    { count: 18, radiusX: 34, radiusZ: 28, baseH: 30, varH: 18 },
-    { count: 24, radiusX: 52, radiusZ: 44, baseH: 38, varH: 24 },
+  const towerSpecs = [
+    [-28, -22, 6, 28, 6],
+    [-19, -25, 7, 36, 7],
+    [-9, -26, 6.5, 31, 6.5],
+    [1, -29, 8, 44, 7.5],
+    [11, -24, 6, 33, 6],
+    [21, -26, 7.5, 39, 7],
+    [-28, -10, 6, 30, 6.5],
+    [-27, 0, 7, 38, 7],
+    [-29, 10, 6.5, 27, 6],
+    [-26, 20, 6, 24, 6],
+    [-16, -38, 9, 52, 8],
+    [15, -39, 8.5, 48, 8],
+    [-38, -2, 8, 46, 8],
   ];
-  ringSpecs.forEach((ring, rIdx) => {
-    for (let i = 0; i < ring.count; i++) {
-      const angle = (i / ring.count) * Math.PI * 2 + rIdx * 0.14;
-      const jitterR = ((i * 7) % 5) - 2;
-      const tx = Math.cos(angle) * (ring.radiusX + jitterR);
-      const tz = Math.sin(angle) * (ring.radiusZ + jitterR);
-      const w = 5.5 + ((i * 3) % 4);
-      const d = 5.5 + ((i * 5) % 4);
-      const h = ring.baseH + ((i * 11 + rIdx * 7) % ring.varH);
-      const fullH = h + 30;
-
-      const bldg = new THREE.Mesh(
-        new THREE.BoxGeometry(w, fullH, d),
-        towerMats[(i + rIdx) % towerMats.length]
-      );
-      bldg.position.set(tx, fullH * 0.5 - 46, tz);
-      scene.add(bldg);
-
-      // Rooftop setback crown / spire detail on every 3rd tower
-      if (i % 3 === 0) {
-        const crown = new THREE.Mesh(
-          new THREE.BoxGeometry(w * 0.62, 4.2, d * 0.62),
-          towerMats[(i + 1) % towerMats.length]
-        );
-        crown.position.set(tx, fullH - 46 + 2.1, tz);
-        scene.add(crown);
-      }
-    }
+  towerSpecs.forEach(([tx, tz, w, h, d], idx) => {
+    const fullH = h + 28;
+    const bldg = new THREE.Mesh(
+      new THREE.BoxGeometry(w, fullH, d),
+      idx % 2 === 0 ? towerMatA : towerMatB
+    );
+    bldg.position.set(tx, fullH * 0.5 - 44, tz);
+    scene.add(bldg);
   });
 
   // 2 Glass-Walled Meeting Pods (back corners)
@@ -2583,9 +2550,7 @@ function init() {
   controls.minDistance = 4.0;
   controls.maxDistance = 45;
   controls.minPolarAngle = 0;
-  controls.maxPolarAngle = Math.PI;
-  controls.minAzimuthAngle = -Infinity;
-  controls.maxAzimuthAngle = Infinity;
+  controls.maxPolarAngle = Math.PI / 2 - 0.05;
   controls.addEventListener("start", () => {
     appState.cameraGlide = null;
   });
