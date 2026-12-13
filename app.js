@@ -303,14 +303,15 @@ function formatMytTime(dateInput) {
   }).format(date);
 }
 
-function formatMytClock(date) {
-  const clock = new Intl.DateTimeFormat("en-GB", {
+function formatMytClock(date, includeSeconds = true) {
+  const options = {
     timeZone: HQ_CONFIG.timezone,
     hour: "2-digit",
     minute: "2-digit",
-    second: "2-digit",
     hour12: false,
-  }).format(date);
+  };
+  if (includeSeconds) options.second = "2-digit";
+  const clock = new Intl.DateTimeFormat("en-GB", options).format(date);
   return `${clock} MYT`;
 }
 
@@ -2501,6 +2502,12 @@ function syncDashboardAndRigs(kpiWall) {
   const nextCounter = `${activeCount} / ${DIRECTORS.length}`;
   if (activeEl.textContent !== nextCounter) activeEl.textContent = nextCounter;
 
+  const mobileActiveEl = document.getElementById("mobile-active-count");
+  if (mobileActiveEl) {
+    const compactCounter = `${activeCount}/${DIRECTORS.length}`;
+    if (mobileActiveEl.textContent !== compactCounter) mobileActiveEl.textContent = compactCounter;
+  }
+
   renderActivityFeed(activityLog);
 
   if (appState.selectedDirectorId) {
@@ -2609,6 +2616,30 @@ async function postStatus(agentId, nextState, task, kpiWall) {
 
 // ---------- Dossier Modal & Camera Presets ----------
 
+function getOverviewCameraPreset() {
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  if (aspect < 0.85) {
+    // Portrait phone: wide enough FOV & distance so the full 32-unit penthouse width fits cleanly
+    return {
+      fov: 66,
+      pos: new THREE.Vector3(0, 31.5, 45.5),
+      target: new THREE.Vector3(0, 0.5, 0.2),
+    };
+  }
+  if (aspect < 1.35) {
+    return {
+      fov: 50,
+      pos: new THREE.Vector3(0, 17.5, 25.0),
+      target: new THREE.Vector3(0, 0.8, -0.2),
+    };
+  }
+  return {
+    fov: 46,
+    pos: OVERVIEW_CAM.pos.clone(),
+    target: OVERVIEW_CAM.target.clone(),
+  };
+}
+
 function glideCameraTo(pos, target) {
   appState.cameraGlide = {
     pos: pos.clone(),
@@ -2630,7 +2661,8 @@ function focusDirectorCamera(directorId) {
 }
 
 function resetOverviewCamera() {
-  glideCameraTo(OVERVIEW_CAM.pos, OVERVIEW_CAM.target);
+  const preset = getOverviewCameraPreset();
+  glideCameraTo(preset.pos, preset.target);
   document.getElementById("cam-overview").classList.add("is-active");
   document.getElementById("focus-director-select").value = "";
 }
@@ -2740,8 +2772,14 @@ function init() {
   scene.background = new THREE.Color(0xd7e9ff);
   scene.fog = new THREE.Fog(0xd7e9ff, 54, 138);
 
-  const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 220);
-  camera.position.copy(OVERVIEW_CAM.pos);
+  const initialPreset = getOverviewCameraPreset();
+  const camera = new THREE.PerspectiveCamera(
+    initialPreset.fov,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    220
+  );
+  camera.position.copy(initialPreset.pos);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -2759,10 +2797,11 @@ function init() {
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  controls.dampingFactor = 0.07;
-  controls.target.copy(OVERVIEW_CAM.target);
+  controls.dampingFactor = 0.08;
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  controls.target.copy(initialPreset.target);
   controls.minDistance = 4.0;
-  controls.maxDistance = 45;
+  controls.maxDistance = 68;
   controls.minPolarAngle = 0;
   controls.maxPolarAngle = Math.PI / 2 - 0.05;
   controls.addEventListener("start", () => {
@@ -2797,7 +2836,8 @@ function init() {
   // Clock + HUD Bindings
   const clockEl = document.getElementById("live-clock");
   const updateClock = () => {
-    const str = formatMytClock(new Date());
+    const showSeconds = window.innerWidth >= 1200;
+    const str = formatMytClock(new Date(), showSeconds);
     clockEl.textContent = str;
     if (str !== appState.lastKpiSecond) {
       appState.lastKpiSecond = str;
@@ -2807,10 +2847,45 @@ function init() {
   updateClock();
   window.setInterval(updateClock, 1000);
 
-  document.getElementById("cam-overview").addEventListener("click", resetOverviewCamera);
+  // Mobile Controls Drawer & One-Tap Overview FAB
+  const controlsBar = document.getElementById("hq-controls-bar");
+  const mobileControlsBtn = document.getElementById("mobile-controls-toggle");
+  const mobileControlsClose = document.getElementById("mobile-controls-close");
+  const mobileBackdrop = document.getElementById("mobile-sheet-backdrop");
+  const setMobileControlsOpen = (open) => {
+    controlsBar.classList.toggle("is-open", open);
+    mobileBackdrop.hidden = !open;
+    mobileControlsBtn.setAttribute("aria-expanded", String(open));
+  };
+  mobileControlsBtn.addEventListener("click", () => {
+    setMobileControlsOpen(!controlsBar.classList.contains("is-open"));
+  });
+  mobileControlsClose.addEventListener("click", () => setMobileControlsOpen(false));
+  mobileBackdrop.addEventListener("click", () => setMobileControlsOpen(false));
+
+  document.getElementById("mobile-overview-fab").addEventListener("click", () => {
+    resetOverviewCamera();
+    setMobileControlsOpen(false);
+  });
+
+  // Device-Aware Hint Bar + Auto-Fade on Touch / Tablet
+  const hintEl = document.getElementById("hud-hint");
+  const isTouchLike = window.matchMedia("(pointer: coarse)").matches || window.innerWidth <= 1199;
+  if (isTouchLike && hintEl) {
+    hintEl.textContent = "1 finger: Orbit · Pinch: Zoom · 2 fingers: Pan · Tap director to inspect";
+    const fadeHint = () => hintEl.classList.add("is-faded");
+    window.setTimeout(fadeHint, 5000);
+    window.addEventListener("pointerdown", fadeHint, { once: true });
+  }
+
+  document.getElementById("cam-overview").addEventListener("click", () => {
+    resetOverviewCamera();
+    setMobileControlsOpen(false);
+  });
   document.getElementById("focus-director-select").addEventListener("change", (event) => {
     if (event.target.value) focusDirectorCamera(event.target.value);
     else resetOverviewCamera();
+    setMobileControlsOpen(false);
   });
 
   const drawer = document.getElementById("activity-drawer");
@@ -2820,6 +2895,7 @@ function init() {
     drawer.hidden = !open;
     drawerBtn.setAttribute("aria-expanded", String(open));
     drawerBtn.classList.toggle("is-active", open);
+    if (open) setMobileControlsOpen(false);
   });
   document.getElementById("drawer-close").addEventListener("click", () => {
     drawer.hidden = true;
@@ -2879,18 +2955,34 @@ function init() {
     });
   });
 
-  // Raycast Click-to-Inspect
+  // Raycast Click/Tap-to-Inspect (distinguish tap < 10px from orbit/pinch)
   const raycaster = new THREE.Raycaster();
   const pointerDown = new THREE.Vector2();
   const pointerNdc = new THREE.Vector2();
+  const activePointers = new Set();
+  let tapPointerId = null;
 
   renderer.domElement.addEventListener("pointerdown", (event) => {
-    pointerDown.set(event.clientX, event.clientY);
+    activePointers.add(event.pointerId);
+    if (activePointers.size === 1) {
+      tapPointerId = event.pointerId;
+      pointerDown.set(event.clientX, event.clientY);
+    } else {
+      tapPointerId = null;
+    }
+  });
+
+  renderer.domElement.addEventListener("pointercancel", (event) => {
+    activePointers.delete(event.pointerId);
+    if (event.pointerId === tapPointerId) tapPointerId = null;
   });
 
   renderer.domElement.addEventListener("pointerup", (event) => {
+    activePointers.delete(event.pointerId);
+    if (event.pointerId !== tapPointerId) return;
+    tapPointerId = null;
     const dist = Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y);
-    if (dist > 6) return;
+    if (dist > 10) return;
 
     const rect = renderer.domElement.getBoundingClientRect();
     pointerNdc.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
@@ -2908,10 +3000,18 @@ function init() {
   });
 
   window.addEventListener("resize", () => {
+    const preset = getOverviewCameraPreset();
+    camera.fov = preset.fov;
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     labelRenderer.setSize(window.innerWidth, window.innerHeight);
+    if (!appState.selectedDirectorId && !document.getElementById("focus-director-select").value) {
+      camera.position.copy(preset.pos);
+      controls.target.copy(preset.target);
+    }
+    updateClock();
   });
 
   pollServer(kpiWall);
