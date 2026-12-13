@@ -199,6 +199,58 @@ const CHAT_MEET_SPOTS = [
   { x: 8.4, z: 6.2 },
 ];
 
+const POD_MEETINGS = [
+  {
+    id: "west_pod",
+    cx: -11.6,
+    cz: -8.3,
+    doorEntry: new THREE.Vector3(-11.6, 0, -5.2),
+    doorInside: new THREE.Vector3(-11.6, 0, -6.95),
+    seats: [
+      { x: -12.62, z: -9.32 },
+      { x: -10.58, z: -9.32 },
+      { x: -12.62, z: -7.28 },
+      { x: -10.58, z: -7.28 },
+    ],
+  },
+  {
+    id: "east_pod",
+    cx: 11.6,
+    cz: -8.3,
+    doorEntry: new THREE.Vector3(11.6, 0, -5.2),
+    doorInside: new THREE.Vector3(11.6, 0, -6.95),
+    seats: [
+      { x: 10.58, z: -9.32 },
+      { x: 12.62, z: -9.32 },
+      { x: 10.58, z: -7.28 },
+      { x: 12.62, z: -7.28 },
+    ],
+  },
+];
+
+const CONF_TABLE_CENTER = new THREE.Vector3(-6.2, 0, 8.6);
+const CONF_SEATS = [
+  { x: -7.7, z: 7.4, entryX: -7.7, entryZ: 6.5 },
+  { x: -6.2, z: 7.4, entryX: -6.2, entryZ: 6.5 },
+  { x: -4.7, z: 7.4, entryX: -4.7, entryZ: 6.5 },
+  { x: -7.7, z: 9.8, entryX: -7.7, entryZ: 10.45 },
+  { x: -6.2, z: 9.8, entryX: -6.2, entryZ: 10.45 },
+  { x: -4.7, z: 9.8, entryX: -4.7, entryZ: 10.45 },
+];
+
+const MEETING_LINES = [
+  "Q4 roadmap?",
+  "Ship it!",
+  "Need more GPUs",
+  "LGTM 👍",
+  "Pipeline looks 🔥",
+  "Sprint sync!",
+];
+
+const BRAINSTORM_LINES = ["💡 Big idea!", "Drawing flowchart...", "Wait—what if..."];
+const KPI_LINES = ["📈 Looking sharp", "Nice numbers!"];
+const STRETCH_LINES = ["🙆 Stretch break!", "Need posture check"];
+
 const CHIT_CHAT_PAIRS = [
   ["Coffee break?", "Always time for espresso!"],
   ["Q4 looking good!", "Nice pitch!"],
@@ -343,15 +395,24 @@ function initNavGrid() {
     blockAabb(dx - 0.3, dx + 0.3, dz - 0.74, dz - 0.25, 0.6);
   });
 
-  // Both glass meeting pods
-  blockAabb(-14.3, -8.9, -10.4, -6.2, 0.6);
-  blockAabb(8.9, 14.3, -10.4, -6.2, 0.6);
+  // Both glass meeting pods: thin perimeter walls with open 2.3-unit front doorway + interior table
+  [
+    [-11.6, -8.3],
+    [11.6, -8.3],
+  ].forEach(([cx, cz]) => {
+    blockAabb(cx - 2.7, cx + 2.7, cz - 2.15, cz - 2.05, 0.35); // back wall
+    blockAabb(cx - 2.75, cx - 2.65, cz - 2.1, cz + 2.1, 0.35); // left wall
+    blockAabb(cx + 2.65, cx + 2.75, cz - 2.1, cz + 2.1, 0.35); // right wall
+    blockAabb(cx - 2.7, cx - 1.15, cz + 2.05, cz + 2.15, 0.35); // front-left wall
+    blockAabb(cx + 1.15, cx + 2.7, cz + 2.05, cz + 2.15, 0.35); // front-right wall
+    blockAabb(cx - 0.95, cx + 0.95, cz - 0.95, cz + 0.95, 0.32); // interior round table
+  });
 
   // Central KPI monolith
   blockAabb(-3.8, 3.8, -10.5, -9.9, 0.6);
 
-  // Shared conference table + chairs
-  blockAabb(-8.6, -3.8, 7.1, 10.1, 0.6);
+  // Shared outside conference table (chairs stay accessible around it)
+  blockAabb(-8.6, -3.8, 7.72, 9.48, 0.45);
 
   // Freestanding whiteboard
   blockAabb(1.9, 4.5, 8.1, 9.1, 0.6);
@@ -1335,13 +1396,23 @@ function buildMeetingPod(scene, cx, cz) {
     depthWrite: false,
   });
 
-  const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), glassMat);
-  frontGlass.position.set(0, h / 2, d / 2);
-  pod.add(frontGlass);
+  // Split front glass into left & right panels to leave a clear 2.2-unit walkable doorway
+  [-1.9, 1.9].forEach((fx) => {
+    const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(1.6, h, 0.05), glassMat);
+    frontGlass.position.set(fx, h / 2, d / 2);
+    pod.add(frontGlass);
 
-  const frontFrost = new THREE.Mesh(new THREE.BoxGeometry(w, 0.65, 0.06), frostMat);
-  frontFrost.position.set(0, 1.45, d / 2);
-  pod.add(frontFrost);
+    const frontFrost = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.65, 0.06), frostMat);
+    frontFrost.position.set(fx, 1.45, d / 2);
+    pod.add(frontFrost);
+  });
+
+  // Slim doorway frame posts
+  [-1.1, 1.1].forEach((dx) => {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, h, 0.08), frameMat);
+    post.position.set(dx, h / 2, d / 2);
+    pod.add(post);
+  });
 
   [-w / 2, w / 2].forEach((sx) => {
     const sideGlass = new THREE.Mesh(new THREE.BoxGeometry(0.05, h, d), glassMat);
@@ -2017,12 +2088,17 @@ function buildWorkstation(scene, dir) {
     blinkPhase: Math.random() * 5,
     // Autonomous Idle Finite State Machine
     fsm: {
-      phase: "desk_rest", // desk_rest | walk_to_coffee | drink_coffee | walk_to_lounge | relax | walk_to_chat | chit_chat | walk_to_desk | scurry_to_desk
+      phase: "desk_rest",
       timer: 2.0 + idx * 1.9,
       waypoints: [],
       lookTarget: new THREE.Vector3(homePos.x, 0, homePos.z + 2),
       emote: "",
       partnerId: null,
+      groupId: null,
+      groupTurn: 0,
+      groupTotal: 1,
+      inPod: null,
+      napSpot: null,
       chatLine: "",
       chatSpeakOffset: 0,
       doneSpinStart: 0,
@@ -2032,31 +2108,38 @@ function buildWorkstation(scene, dir) {
 
 // ---------- Autonomous Idle Life FSM ----------
 
-function buildLeaveDeskRoute(rig, targetWorld) {
+function buildLeaveCurrentLocation(rig, targetWorld) {
   const pos = rig.character.root.position;
-  if (pos.distanceTo(rig.homePos) < 0.75) {
-    return [
-      rig.chairSidePoint.clone(),
-      rig.chairExitPoint.clone(),
-      ...computeWalkPath(rig.chairExitPoint, targetWorld),
-    ];
+  const prefix = [];
+  let start = pos;
+
+  if (rig.fsm.inPod) {
+    const pod = rig.fsm.inPod;
+    prefix.push(pod.doorInside.clone(), pod.doorEntry.clone());
+    start = pod.doorEntry;
+    rig.fsm.inPod = null;
+  } else if (pos.distanceTo(rig.homePos) < 0.75) {
+    prefix.push(rig.chairSidePoint.clone(), rig.chairExitPoint.clone());
+    start = rig.chairExitPoint;
   }
-  return computeWalkPath(pos, targetWorld);
+
+  return [...prefix, ...computeWalkPath(start, targetWorld)];
 }
 
 function buildReturnToDeskRoute(rig) {
   const pos = rig.character.root.position;
-  if (pos.distanceTo(rig.homePos) < 0.75) {
+  if (!rig.fsm.inPod && pos.distanceTo(rig.homePos) < 0.75) {
     return [rig.homePos.clone()];
   }
   return [
-    ...computeWalkPath(pos, rig.chairExitPoint),
+    ...buildLeaveCurrentLocation(rig, rig.chairExitPoint),
     rig.chairSidePoint.clone(),
     rig.homePos.clone(),
   ];
 }
 
-function releaseChatPartner(rig) {
+function releaseGroupOrPartner(rig) {
+  rig.fsm.groupId = null;
   const pid = rig.fsm.partnerId;
   if (!pid) return;
   rig.fsm.partnerId = null;
@@ -2072,30 +2155,86 @@ function releaseChatPartner(rig) {
 }
 
 function sendToDestination(rig, targetWorld, lookAtWorld, nextPhase, holdSeconds, emote = "") {
-  rig.fsm.waypoints = buildLeaveDeskRoute(rig, targetWorld);
+  rig.fsm.waypoints = buildLeaveCurrentLocation(rig, targetWorld);
   rig.fsm.phase = nextPhase;
   rig.fsm.lookTarget.set(lookAtWorld.x, 0, lookAtWorld.z);
   rig.fsm.timer = holdSeconds;
   rig.fsm.emote = emote;
 }
 
+function sendToPodSeat(rig, pod, seat, duration, turnIdx, totalCount, line) {
+  const route = [
+    ...buildLeaveCurrentLocation(rig, pod.doorEntry),
+    pod.doorInside.clone(),
+    new THREE.Vector3(seat.x, 0, seat.z),
+  ];
+  rig.fsm.waypoints = route;
+  rig.fsm.inPod = pod;
+  rig.fsm.phase = "walk_to_pod";
+  rig.fsm.lookTarget.set(pod.cx, 0, pod.cz);
+  rig.fsm.timer = duration;
+  rig.fsm.groupId = pod.id;
+  rig.fsm.groupTurn = turnIdx;
+  rig.fsm.groupTotal = totalCount;
+  rig.fsm.chatLine = line;
+}
+
+function sendToConfSeat(rig, seat, duration, turnIdx, totalCount, line) {
+  const entry = new THREE.Vector3(seat.entryX, 0, seat.entryZ);
+  const route = [
+    ...buildLeaveCurrentLocation(rig, entry),
+    new THREE.Vector3(seat.x, 0, seat.z),
+  ];
+  rig.fsm.waypoints = route;
+  rig.fsm.phase = "walk_to_conf";
+  rig.fsm.lookTarget.copy(CONF_TABLE_CENTER);
+  rig.fsm.timer = duration;
+  rig.fsm.groupId = "conf_table";
+  rig.fsm.groupTurn = turnIdx;
+  rig.fsm.groupTotal = totalCount;
+  rig.fsm.chatLine = line;
+}
+
 function pickNextIdleActivity(rig) {
-  // Check if another idle director is free for a chit-chat
   const freePeers = DIRECTORS.map((d) => directorRigs[d.id]).filter(
     (other) =>
       other &&
       other.dir.id !== rig.dir.id &&
       other.apiState === "idle" &&
       !other.fsm.partnerId &&
-      (other.fsm.phase === "desk_rest" || other.fsm.phase === "relax" || other.fsm.phase === "drink_coffee")
+      !other.fsm.groupId &&
+      ["desk_rest", "relax", "drink_coffee", "kpi_admire", "office_stretch"].includes(other.fsm.phase)
   );
 
   const roll = Math.random();
-  if (freePeers.length > 0 && roll < 0.34) {
+
+  // Group meetings when 1+ peers are free (2-3 in Glass Pod, 2-4 at Conference Table, or 2 in Aisle)
+  if (freePeers.length >= 1 && roll < 0.24) {
+    const pod = POD_MEETINGS[Math.floor(Math.random() * POD_MEETINGS.length)];
+    const group = [rig, ...freePeers.slice(0, Math.min(2, freePeers.length))];
+    const duration = randRange(12, 20);
+    group.forEach((member, i) => {
+      const line = MEETING_LINES[(i + Math.floor(Math.random() * MEETING_LINES.length)) % MEETING_LINES.length];
+      sendToPodSeat(member, pod, pod.seats[i], duration, i, group.length, line);
+    });
+    return;
+  }
+
+  if (freePeers.length >= 1 && roll < 0.44) {
+    const group = [rig, ...freePeers.slice(0, Math.min(3, freePeers.length))];
+    const duration = randRange(12, 20);
+    group.forEach((member, i) => {
+      const line = MEETING_LINES[(i + 2) % MEETING_LINES.length];
+      sendToConfSeat(member, CONF_SEATS[i], duration, i, group.length, line);
+    });
+    return;
+  }
+
+  if (freePeers.length >= 1 && roll < 0.56) {
     const partner = freePeers[Math.floor(Math.random() * freePeers.length)];
     const spot = CHAT_MEET_SPOTS[Math.floor(Math.random() * CHAT_MEET_SPOTS.length)];
     const pairLines = CHIT_CHAT_PAIRS[Math.floor(Math.random() * CHIT_CHAT_PAIRS.length)];
-    const duration = randRange(9, 14);
+    const duration = randRange(10, 16);
 
     const posA = new THREE.Vector3(spot.x - 0.65, 0, spot.z);
     const posB = new THREE.Vector3(spot.x + 0.65, 0, spot.z);
@@ -2112,45 +2251,93 @@ function pickNextIdleActivity(rig) {
     return;
   }
 
-  if (roll < 0.62) {
+  // Solo fun behaviors (weighted random, 10-22s)
+  const soloRoll = Math.random();
+  if (soloRoll < 0.16) {
+    // Desk Nap
+    rig.fsm.waypoints = buildReturnToDeskRoute(rig);
+    rig.fsm.phase = rig.character.root.position.distanceTo(rig.homePos) > 0.25 ? "walk_to_desk_nap" : "desk_nap";
+    rig.fsm.lookTarget.set(rig.homePos.x, 0, rig.homePos.z + 2);
+    rig.fsm.timer = randRange(11, 19);
+    rig.fsm.emote = Math.random() < 0.5 ? "💤" : "Zzz...";
+    return;
+  }
+
+  if (soloRoll < 0.30) {
+    // Lounge Sofa / Beanbag Nap
+    const useBeanbag = Math.random() < 0.5;
+    const entry = useBeanbag ? new THREE.Vector3(10.5, 0, 9.0) : new THREE.Vector3(11.9, 0, 8.9);
+    const seat = useBeanbag ? new THREE.Vector3(11.05, 0, 10.15) : new THREE.Vector3(12.6, 0, 9.95);
+    rig.fsm.waypoints = [...buildLeaveCurrentLocation(rig, entry), seat];
+    rig.fsm.phase = "walk_to_lounge_nap";
+    rig.fsm.napSpot = useBeanbag ? "beanbag" : "sofa";
+    rig.fsm.lookTarget.set(useBeanbag ? 10.0 : 11.4, 0, 8.5);
+    rig.fsm.timer = randRange(12, 20);
+    rig.fsm.emote = "💤";
+    return;
+  }
+
+  if (soloRoll < 0.46) {
+    // Whiteboard Brainstorm
+    sendToDestination(
+      rig,
+      new THREE.Vector3(3.1, 0, 7.1),
+      new THREE.Vector3(3.2, 0, 8.6),
+      "walk_to_whiteboard",
+      randRange(11, 18),
+      BRAINSTORM_LINES[Math.floor(Math.random() * BRAINSTORM_LINES.length)]
+    );
+    return;
+  }
+
+  if (soloRoll < 0.60) {
+    // Admire KPI Wall
+    sendToDestination(
+      rig,
+      new THREE.Vector3(randRange(-1.5, 1.5), 0, -7.8),
+      new THREE.Vector3(0, 0, -10.2),
+      "walk_to_kpi",
+      randRange(10, 16),
+      KPI_LINES[Math.floor(Math.random() * KPI_LINES.length)]
+    );
+    return;
+  }
+
+  if (soloRoll < 0.74) {
+    // Office Stretch
+    sendToDestination(
+      rig,
+      rig.chairExitPoint.clone(),
+      new THREE.Vector3(rig.chairExitPoint.x, 0, rig.chairExitPoint.z + 2),
+      "walk_to_stretch",
+      randRange(10, 15),
+      STRETCH_LINES[Math.floor(Math.random() * STRETCH_LINES.length)]
+    );
+    return;
+  }
+
+  if (soloRoll < 0.88) {
     const cSpot = COFFEE_SPOTS[Math.floor(Math.random() * COFFEE_SPOTS.length)];
     sendToDestination(
       rig,
       new THREE.Vector3(cSpot.x, 0, cSpot.z),
       new THREE.Vector3(cSpot.faceX, 0, cSpot.faceZ),
       "walk_to_coffee",
-      randRange(8, 13),
+      randRange(10, 16),
       "☕"
     );
     return;
   }
 
-  if (roll < 0.88) {
-    const lSpot = LOUNGE_SPOTS[Math.floor(Math.random() * LOUNGE_SPOTS.length)];
-    sendToDestination(
-      rig,
-      new THREE.Vector3(lSpot.x, 0, lSpot.z),
-      new THREE.Vector3(lSpot.faceX, 0, lSpot.faceZ),
-      "walk_to_lounge",
-      randRange(8, 14),
-      lSpot.emote
-    );
-    return;
-  }
-
-  // Otherwise return or stay at desk for a cozy desk rest
-  const distHome = rig.character.root.position.distanceTo(rig.homePos);
-  if (distHome > 0.2) {
-    rig.fsm.waypoints = buildReturnToDeskRoute(rig);
-    rig.fsm.phase = "walk_to_desk";
-    rig.fsm.lookTarget.set(rig.homePos.x, 0, rig.homePos.z + 2);
-    rig.fsm.timer = randRange(8, 15);
-    rig.fsm.emote = "☕";
-  } else {
-    rig.fsm.phase = "desk_rest";
-    rig.fsm.timer = randRange(8, 14);
-    rig.fsm.emote = Math.random() < 0.5 ? "☕" : "";
-  }
+  const lSpot = LOUNGE_SPOTS[Math.floor(Math.random() * LOUNGE_SPOTS.length)];
+  sendToDestination(
+    rig,
+    new THREE.Vector3(lSpot.x, 0, lSpot.z),
+    new THREE.Vector3(lSpot.faceX, 0, lSpot.faceZ),
+    "walk_to_lounge",
+    randRange(10, 16),
+    lSpot.emote
+  );
 }
 
 function updateBubbleUi(rig, t) {
@@ -2172,11 +2359,29 @@ function updateBubbleUi(rig, t) {
     return;
   }
 
-  // Idle autonomous speech/emote bubbles
   if (fsm.phase === "drink_coffee") {
     bubbleEl.hidden = false;
     bubbleEl.classList.add("is-emote");
     bubbleEl.textContent = "☕";
+    return;
+  }
+
+  if (fsm.phase === "desk_nap" || fsm.phase === "lounge_nap") {
+    bubbleEl.hidden = false;
+    bubbleEl.classList.add("is-emote");
+    bubbleEl.textContent = fsm.emote || "💤";
+    return;
+  }
+
+  if (
+    (fsm.phase === "whiteboard_brainstorm" ||
+      fsm.phase === "kpi_admire" ||
+      fsm.phase === "office_stretch") &&
+    fsm.emote
+  ) {
+    bubbleEl.hidden = false;
+    bubbleEl.classList.add("is-chat");
+    bubbleEl.textContent = fsm.emote;
     return;
   }
 
@@ -2194,8 +2399,17 @@ function updateBubbleUi(rig, t) {
     return;
   }
 
+  if ((fsm.phase === "pod_meeting" || fsm.phase === "conf_meeting") && fsm.chatLine) {
+    const turn = Math.floor(t / 2.4) % Math.max(1, fsm.groupTotal);
+    if (turn === fsm.groupTurn) {
+      bubbleEl.hidden = false;
+      bubbleEl.classList.add("is-chat");
+      bubbleEl.textContent = fsm.chatLine;
+      return;
+    }
+  }
+
   if (fsm.phase === "chit_chat" && fsm.chatLine) {
-    // Alternate who speaks every 2.2 seconds
     const turn = Math.floor(t / 2.2) % 2;
     if (turn === fsm.chatSpeakOffset) {
       bubbleEl.hidden = false;
@@ -2260,7 +2474,7 @@ function syncDashboardAndRigs(kpiWall) {
 
     // Instant snap-back when assigned work!
     if (effective === "working" && prevEffective !== "working") {
-      releaseChatPartner(rig);
+      releaseGroupOrPartner(rig);
       rig.character.handMug.visible = false;
       const dist = rig.character.root.position.distanceTo(rig.homePos);
       if (dist > 0.14) {
@@ -2271,7 +2485,7 @@ function syncDashboardAndRigs(kpiWall) {
         rig.fsm.waypoints = [];
       }
     } else if (effective === "done" && prevEffective !== "done") {
-      releaseChatPartner(rig);
+      releaseGroupOrPartner(rig);
       rig.character.handMug.visible = false;
       rig.fsm.doneSpinStart = performance.now() / 1000;
     } else if (effective === "idle" && prevEffective !== "idle") {
@@ -2723,12 +2937,15 @@ function init() {
     let vx = dx / dist;
     let vz = dz / dist;
 
-    // Gentle local agent separation on the open floor (skip during final chair entry slide)
-    const isFinalChairSlide =
-      (rig.fsm.phase === "walk_to_desk" || rig.fsm.phase === "scurry_to_desk") &&
-      rig.fsm.waypoints.length <= 2;
+    // Gentle local agent separation on the open floor (skip during final chair/pod/seat entry)
+    const isFinalSeatEntry =
+      (["walk_to_desk", "scurry_to_desk", "walk_to_pod", "walk_to_conf", "walk_to_lounge_nap"].includes(
+        rig.fsm.phase
+      ) &&
+        rig.fsm.waypoints.length <= 3) ||
+      rig.fsm.inPod !== null;
 
-    if (!isFinalChairSlide) {
+    if (!isFinalSeatEntry) {
       let sepX = 0;
       let sepZ = 0;
       for (const other of Object.values(directorRigs)) {
@@ -2837,9 +3054,10 @@ function init() {
       const st = rig.apiState;
       const fsm = rig.fsm;
 
-      // Natural eye blink
+      // Natural eye blink (keep eyes closed while napping!)
+      const isSleeping = st === "idle" && (fsm.phase === "desk_nap" || fsm.phase === "lounge_nap");
       const blinkCycle = (t + rig.blinkPhase) % 4.4;
-      const isBlinking = blinkCycle > 4.24;
+      const isBlinking = isSleeping || blinkCycle > 4.24;
       c.eyelids.forEach((lid) => {
         lid.scale.y = isBlinking ? 1.15 : 0.12;
       });
@@ -2904,7 +3122,8 @@ function init() {
         });
         if (rig.gpuLedMat) rig.gpuLedMat.emissiveIntensity = 0.35;
 
-        if (fsm.phase === "walk_to_coffee" || fsm.phase === "walk_to_lounge" || fsm.phase === "walk_to_chat" || fsm.phase === "walk_to_desk") {
+        const isWalkingPhase = fsm.phase.startsWith("walk_to_");
+        if (isWalkingPhase) {
           c.handMug.visible = false;
           c.mouth.scale.set(1, 1, 1);
           const stillWalking = stepWalkWaypoints(rig, 2.2, dt);
@@ -2914,18 +3133,66 @@ function init() {
             if (fsm.phase === "walk_to_coffee") fsm.phase = "drink_coffee";
             else if (fsm.phase === "walk_to_lounge") fsm.phase = "relax";
             else if (fsm.phase === "walk_to_chat") fsm.phase = "chit_chat";
+            else if (fsm.phase === "walk_to_pod") fsm.phase = "pod_meeting";
+            else if (fsm.phase === "walk_to_conf") fsm.phase = "conf_meeting";
+            else if (fsm.phase === "walk_to_desk_nap") fsm.phase = "desk_nap";
+            else if (fsm.phase === "walk_to_lounge_nap") fsm.phase = "lounge_nap";
+            else if (fsm.phase === "walk_to_whiteboard") fsm.phase = "whiteboard_brainstorm";
+            else if (fsm.phase === "walk_to_kpi") fsm.phase = "kpi_admire";
+            else if (fsm.phase === "walk_to_stretch") fsm.phase = "office_stretch";
             else fsm.phase = "desk_rest";
           }
-        } else if (fsm.phase === "desk_rest") {
+        } else if (fsm.phase === "desk_rest" || fsm.phase === "desk_nap") {
           rig.character.root.position.lerp(rig.homePos, 0.15);
           rig.character.root.rotation.y = lerpAngle(rig.character.root.rotation.y, 0, Math.min(1, dt * 8));
           c.handMug.visible = false;
           c.mouth.scale.set(1, 1, 1);
           applySeatedPose(c, t, false, idx);
+          if (fsm.phase === "desk_nap") {
+            c.torsoPivot.rotation.x = THREE.MathUtils.lerp(c.torsoPivot.rotation.x, 0.52, 0.12);
+            c.headGroup.rotation.x = 0.34 + Math.sin(t * 1.4) * 0.03;
+            c.headGroup.rotation.y = 0;
+            c.leftArm.shoulder.rotation.x = -1.2;
+            c.rightArm.shoulder.rotation.x = -1.2;
+          }
+          fsm.timer -= dt;
+          if (fsm.timer <= 0) pickNextIdleActivity(rig);
+        } else if (fsm.phase === "pod_meeting" || fsm.phase === "conf_meeting") {
+          const dx = fsm.lookTarget.x - rig.character.root.position.x;
+          const dz = fsm.lookTarget.z - rig.character.root.position.z;
+          rig.character.root.rotation.y = lerpAngle(rig.character.root.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 8));
+          c.handMug.visible = false;
+          applySeatedPose(c, t, false, idx);
+          const speaking = Math.floor(t / 2.4) % Math.max(1, fsm.groupTotal) === fsm.groupTurn;
+          c.torsoPivot.rotation.x = speaking ? 0.1 : 0.02;
+          c.headGroup.rotation.y = Math.sin(t * 1.8 + idx) * 0.14;
+          c.headGroup.rotation.x = speaking ? Math.sin(t * 7) * 0.07 : 0;
+          c.leftArm.shoulder.rotation.x = speaking ? -0.8 + Math.sin(t * 8) * 0.22 : -0.55;
+          c.rightArm.shoulder.rotation.x = speaking ? -0.7 + Math.cos(t * 8) * 0.22 : -0.55;
+          c.mouth.scale.set(speaking ? 1.25 : 1, speaking ? 1.3 : 1, 1);
+          fsm.timer -= dt;
+          if (fsm.timer <= 0) {
+            releaseGroupOrPartner(rig);
+            pickNextIdleActivity(rig);
+          }
+        } else if (fsm.phase === "lounge_nap") {
+          const dx = fsm.lookTarget.x - rig.character.root.position.x;
+          const dz = fsm.lookTarget.z - rig.character.root.position.z;
+          rig.character.root.rotation.y = lerpAngle(rig.character.root.rotation.y, Math.atan2(dx, dz), Math.min(1, dt * 6));
+          c.handMug.visible = false;
+          c.bodyRoot.position.y = THREE.MathUtils.lerp(c.bodyRoot.position.y, 0.26, 0.15);
+          c.bodyRoot.rotation.z = Math.sin(t * 1.1) * 0.03;
+          c.leftLeg.rotation.x = -1.35;
+          c.rightLeg.rotation.x = -1.35;
+          c.torsoPivot.rotation.x = fsm.napSpot === "beanbag" ? 0.35 : -0.22;
+          c.headGroup.rotation.x = 0.25 + Math.sin(t * 1.3) * 0.04;
+          c.headGroup.rotation.y = 0.15;
+          c.leftArm.shoulder.rotation.x = -0.35;
+          c.rightArm.shoulder.rotation.x = -0.35;
           fsm.timer -= dt;
           if (fsm.timer <= 0) pickNextIdleActivity(rig);
         } else {
-          // Standing idle activities: drink_coffee | relax | chit_chat
+          // Standing idle activities: drink_coffee | relax | chit_chat | whiteboard_brainstorm | kpi_admire | office_stretch
           const dx = fsm.lookTarget.x - rig.character.root.position.x;
           const dz = fsm.lookTarget.z - rig.character.root.position.z;
           const targetYaw = Math.atan2(dx, dz);
@@ -2946,6 +3213,28 @@ function init() {
             c.leftArm.shoulder.rotation.z = 0.12;
             c.headGroup.rotation.x = -sipCycle * 0.12;
             c.headGroup.rotation.y = Math.sin(t * 0.9) * 0.12;
+          } else if (fsm.phase === "whiteboard_brainstorm") {
+            c.handMug.visible = false;
+            c.rightArm.shoulder.rotation.x = -1.6 + Math.sin(t * 7.5) * 0.35;
+            c.rightArm.shoulder.rotation.z = -0.25 + Math.cos(t * 5) * 0.2;
+            c.leftArm.shoulder.rotation.x = -0.35;
+            c.leftArm.shoulder.rotation.z = 0.15;
+            c.headGroup.rotation.y = Math.sin(t * 1.8) * 0.12;
+            c.headGroup.rotation.x = -0.1;
+          } else if (fsm.phase === "kpi_admire") {
+            c.handMug.visible = false;
+            c.headGroup.rotation.x = -0.24 + Math.sin(t * 2.5) * 0.06;
+            c.headGroup.rotation.y = Math.sin(t * 0.9) * 0.15;
+            c.leftArm.shoulder.rotation.x = 0.1;
+            c.rightArm.shoulder.rotation.x = 0.1;
+          } else if (fsm.phase === "office_stretch") {
+            c.handMug.visible = false;
+            c.bodyRoot.position.y = Math.abs(Math.sin(t * 3.5)) * 0.09;
+            c.leftArm.shoulder.rotation.x = -2.6 + Math.sin(t * 3.5) * 0.18;
+            c.leftArm.shoulder.rotation.z = 0.25;
+            c.rightArm.shoulder.rotation.x = -2.6 + Math.sin(t * 3.5) * 0.18;
+            c.rightArm.shoulder.rotation.z = -0.25;
+            c.headGroup.rotation.x = -0.14;
           } else if (fsm.phase === "chit_chat") {
             c.handMug.visible = false;
             const speaking = Math.floor(t / 2.2) % 2 === fsm.chatSpeakOffset;
@@ -2972,7 +3261,7 @@ function init() {
 
           fsm.timer -= dt;
           if (fsm.timer <= 0) {
-            releaseChatPartner(rig);
+            releaseGroupOrPartner(rig);
             pickNextIdleActivity(rig);
           }
         }
