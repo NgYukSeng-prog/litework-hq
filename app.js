@@ -10,7 +10,7 @@ const HQ_CONFIG = {
   apiBase: isLocalHost && !forceLiveApi ? "/api/status" : LIVE_WEBHOOK_URL,
   pollIntervalMs: 1500,
   doneHoldMs: 5000,
-  autoIdleMs: 180000,
+  autoIdleMs: 900000,
   timezone: "Asia/Kuala_Lumpur",
 };
 
