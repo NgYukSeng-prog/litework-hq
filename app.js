@@ -47,7 +47,7 @@ const DIRECTORS = [
     role: "Assistant Marketing Director",
     accent: "#D946EF",
     accentHex: 0xd946ef,
-    pos: [8.2, 0, 3.2],
+    pos: [11.1, 0, 3.2],
     rugColor: 0xd946ef,
     suitColor: 0xa21caf,
     shirtColor: 0xfdf4ff,
@@ -99,7 +99,7 @@ const DIRECTORS = [
     role: "Assistant Sales Director",
     accent: "#06B6D4",
     accentHex: 0x06b6d4,
-    pos: [-8.2, 0, 3.2],
+    pos: [-11.1, 0, 3.2],
     rugColor: 0x06b6d4,
     suitColor: 0x0284c7,
     shirtColor: 0xe0f2fe,
@@ -125,7 +125,7 @@ const DIRECTORS = [
     role: "Google Colab Director",
     accent: "#10B981",
     accentHex: 0x10b981,
-    pos: [0, 0, 3.2],
+    pos: [3.7, 0, 3.2],
     rugColor: 0x10b981,
     suitColor: 0x047857,
     shirtColor: 0xd1fae5,
@@ -169,6 +169,32 @@ const DIRECTORS = [
       "Mapping blue-ocean AI moats",
       "Synthesizing competitor pricing intel",
       "Validating venture unit economics",
+    ],
+  },
+  {
+    id: "x7",
+    name: "X7",
+    role: "Sales",
+    accent: "#F43F5E",
+    accentHex: 0xf43f5e,
+    pos: [-3.7, 0, 3.2],
+    rugColor: 0xf43f5e,
+    suitColor: 0x9f1239,
+    shirtColor: 0xfff1f2,
+    tieColor: 0xfda4af,
+    skinColor: 0xf5cba7,
+    hairColor: 0x1e293b,
+    hairStyle: "styled",
+    glasses: "none",
+    headset: true,
+    sternBrows: false,
+    outfitType: "blazer",
+    deskProp: "phone",
+    screenTheme: "sales",
+    demoTasks: [
+      "Prospecting B2B SaaS decision makers",
+      "Following up outbound sales proposals",
+      "Booking enterprise product demos",
     ],
   },
 ];
@@ -285,6 +311,7 @@ const PARTY_SPOTS = [
   { x: 1.6, z: 0.7 },
   { x: -1.0, z: -0.4 },
   { x: 1.0, z: -0.4 },
+  { x: 0.0, z: 0.1 },
 ];
 
 const appState = {
@@ -1048,7 +1075,7 @@ function createKpiWall(scene) {
         { label: "ACTIVE", value: String(activeCount), color: "#3b82f6", x: 36 },
         { label: "IDLE", value: String(idleCount), color: "#94a3b8", x: 278 },
         { label: "TASKS DONE", value: String(doneCount), color: "#10b981", x: 520 },
-        { label: "DIRECTORS", value: "6", color: "#8b5cf6", x: 762 },
+        { label: "DIRECTORS", value: String(DIRECTORS.length), color: "#8b5cf6", x: 762 },
       ];
 
       cards.forEach((c) => {
@@ -1068,7 +1095,7 @@ function createKpiWall(scene) {
       });
 
       DIRECTORS.forEach((dir, idx) => {
-        const bx = 36 + idx * 160;
+        const bx = 36 + idx * 138;
         const st = directorStates[dir.id] || "idle";
         ctx.fillStyle =
           st === "working"
@@ -1076,19 +1103,19 @@ function createKpiWall(scene) {
             : st === "done"
               ? "rgba(16,185,129,0.24)"
               : "#0e172c";
-        ctx.fillRect(bx, 360, 146, 112);
+        ctx.fillRect(bx, 360, 124, 112);
         ctx.strokeStyle = dir.accent;
         ctx.lineWidth = 3;
-        ctx.strokeRect(bx, 360, 146, 112);
+        ctx.strokeRect(bx, 360, 124, 112);
 
         ctx.fillStyle = "#f8fafc";
         ctx.font = "bold 22px sans-serif";
-        ctx.fillText(dir.name, bx + 14, 398);
+        ctx.fillText(dir.name, bx + 12, 398);
 
         ctx.fillStyle =
           st === "working" ? "#93c5fd" : st === "done" ? "#6ee7b7" : "#94a3b8";
-        ctx.font = "bold 18px monospace";
-        ctx.fillText(st.toUpperCase(), bx + 14, 444);
+        ctx.font = "bold 16px monospace";
+        ctx.fillText(st.toUpperCase(), bx + 12, 444);
       });
 
       texture.needsUpdate = true;
@@ -2371,6 +2398,17 @@ function buildWorkstation(scene, dir) {
       pin.position.set(1.0 + px, 0.87, 0.18 + (i - 1) * 0.06);
       zone.add(pin);
     });
+  } else if (dir.deskProp === "phone") {
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.03, 0.16), metalMat);
+    stand.position.set(1.0, 0.815, 0.22);
+    zone.add(stand);
+    const phone = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.22, 0.025),
+      new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xf43f5e, emissiveIntensity: 0.45 })
+    );
+    phone.position.set(1.0, 0.92, 0.25);
+    phone.rotation.x = -0.3;
+    zone.add(phone);
   } else if (dir.deskProp === "gpu") {
     const tower = new THREE.Mesh(
       new THREE.BoxGeometry(0.24, 0.44, 0.36),
